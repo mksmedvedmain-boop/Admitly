@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=auto">
+  <link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <title>Admitly — Find your fit</title>
+  <meta name="description"
+    content="Admitly — сервис подбора университетов через свайпы. Match Score показывает совпадение по вкусу, Admission Reality — оценку шансов на поступление по твоим баллам (в демо-версии диапазоны смоделированы).">
+  <meta name="theme-color" content="#F4F5F9">
+  <meta name="color-scheme" content="light">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Admitly — Find your fit">
+  <meta property="og:description"
+    content="Свайпай университеты, которые подходят под твой профиль. Match Score и Admission Reality считаются раздельно.">
+  <meta property="og:site_name" content="Admitly">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Admitly — Find your fit">
+  <meta name="twitter:description"
+    content="Match Score показывает совпадение по вкусу, Admission Reality — оценку шансов на поступление.">
+
+  <link rel="icon" id="favicon" type="image/png" sizes="48x48" href="assets/favicon-48.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Канонический адрес и превью ссылки. Соцсети и мессенджеры не умеют
+       относительные пути в og:image — картинка должна быть с полным адресом.
+       При переезде на свой домен поменять здесь и в sitemap.xml/robots.txt. -->
+  <link rel="canonical" href="https://admitly-v2.onrender.com/">
+  <meta property="og:url" content="https://admitly-v2.onrender.com/">
+  <meta property="og:image" content="https://admitly-v2.onrender.com/assets/og-admitly.png">
+  <meta property="og:image:alt" content="Admitly — подбор университетов по твоему профилю">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="https://admitly-v2.onrender.com/assets/og-admitly.png">
+
+  <!-- Разметка для поисковиков: что это за сервис и что он бесплатный. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Admitly",
+    "url": "https://admitly-v2.onrender.com/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web",
+    "inLanguage": ["ru", "en"],
+    "description": "Сервис подбора университетов через свайпы: Match Score показывает совпадение с твоим профилем, Admission Reality — шанс поступления по твоим баллам.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <!-- Onest: кириллица и латиница в одной гарнитуре, геометрия близка к логотипу Admitly.
+       Unbounded: дисплейный шрифт для крупных заголовков и числительных (01–04,
+       330, 40/1) — та пара Onest + Unbounded, что и задумывалась. -->
+  <!-- Space Grotesk: отдельный шрифт для числовых значений (слайдеры GPA/SAT,
+       наука, бюджет, скоринги). Геометрия близка к Onest, но цифры более
+       характерные и читаются как «цифры продукта», а не как текст. -->
+  <link rel="stylesheet" href="styles.css?v=20261219-v18">
+</head>
+
+<body>
+  <!-- Общий фон неба для онбординга и приложения (день/ночь по теме); заполняется initAppBgNight() в app.js. На лендинге скрыт — там свой. -->
+  <div id="appBg" aria-hidden="true"></div>
+  <div id="app">
+
+    <!-- ============ LANDING ============ -->
+    <div id="landing"></div>
+
+    <!-- ============ ONBOARDING ============ -->
+    <div id="onboarding" class="hidden"></div>
+
+    <!-- ============ LOGIN / REGISTER ============ -->
+    <div id="login" class="hidden"></div>
+
+    <!-- ============ MAIN APP ============ -->
+    <div id="mainapp" class="hidden">
+      <div class="sidebar" id="sidebar"></div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <!-- Монетизация (MONETIZATION_SPEC.md): контейнер вне #app, чтобы paywall-модалка
+       рендерилась независимо от текущего экрана — обновляется в renderApp(). -->
+  <div id="paywall-root"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+  <script src="unidata.js?v=20261219-v18"></script>
+  <script src="app.js?v=20261219-v18"></script>
+</body>
+
+</html>
