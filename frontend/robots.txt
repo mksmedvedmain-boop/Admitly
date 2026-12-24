@@ -7,4 +7,4 @@ Disallow: /swipes
 Disallow: /support
 Disallow: /payments
 
-Sitemap: https://admitly-v2.onrender.com/sitemap.xml
+Sitemap: https://admitly-app.onrender.com/sitemap.xml
