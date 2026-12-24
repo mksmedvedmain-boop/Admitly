@@ -13895,3 +13895,7 @@ html[data-theme=dark] #landing .lp-footer{border-top:none}
   .tracker-summary[aria-expanded=true]::after { transform:rotate(225deg) }
   .tracker-summary[aria-expanded=false] ~ .rail-card { display:none }
 }
+
+.catalog-source { margin:16px 0; padding:12px 0; display:grid; gap:5px; font-size:14px; line-height:1.55; border-block:1px solid var(--brand-border); overflow-wrap:anywhere }
+.catalog-source small { color:var(--ink-soft); font-size:13px }
+.catalog-source a { color:var(--brand); width:fit-content; padding:5px 0 }

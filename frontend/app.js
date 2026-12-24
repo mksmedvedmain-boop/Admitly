@@ -1506,17 +1506,22 @@ function mainDir(u, p) {
 // Compare the catalog price before aid. A program is not an award.
 function costInfo(u, p) {
   const d = uniData(u);
-  const tuition = d?.tuition ?? Math.max(0,(u.cost || 0) - (d?.living || 0));
+  let tuition = d?.tuition ?? Math.max(0,(u.cost || 0) - (d?.living || 0));
   const living = d?.living ?? Math.max(0,(u.cost || 0) - tuition);
+  const ref = UNI_REFERENCES[u.id] || {};
+  const selected = p.majors?.length ? p.majors : [p.major];
+  const nursing = ref.nursing && p.degreeLevel==='bachelor' && p.homeCountry && p.homeCountry!==u.country && selected.includes('Nursing') ? ref.nursing : null;
+  if(nursing) tuition=Math.max(tuition,nursing.usd);
   const total = tuition + living, budget = Math.max(0,p.budget || 0);
   const domestic = !!p.homeCountry && p.homeCountry === u.country;
   const undergraduate = p.degreeLevel === 'bachelor';
   const path = undergraduate && ({4:'merit',20:'tuition',25:'need',28:'need',201:'need'})[u.id];
   const aid = path || d?.aid || 'unknown';
-  const listed = ['full','need','merit','tuition'].includes(aid) || (aid==='gov' && domestic);
-  const review = p.needsAid === true && listed && !(undergraduate && u.id===193);
+  const grant=ref.grant;
+  const review=!!(p.needsAid && undergraduate && p.homeCountry && grant?.scope===(domestic?'domestic':'international')
+    && selected.some(m=>!grant.exclude?.includes(m) && (!grant.only || grant.only.includes(m))));
   const gap = Math.max(0,total-budget);
-  return {domestic,tuition,living,total,budget,aid,route:review?'review':'unverified',
+  return {domestic,tuition,living,total,budget,aid,nursing,route:review?'review':'unverified',
     verdict:!gap?'yes':review?'aid':'no',gap,over:gap,netBest:total,aidMax:null,eligible:null};
 }
 
@@ -2037,11 +2042,12 @@ function uniVisual(u, eager = false) {
   const photo = u.photo || UNI_PHOTO_EXTRA[u.id];
   const missing = isRu() ? 'Фото недоступно' : 'Photo unavailable';
   return `${cardScene(u)}<span class="uni-photo-unavailable"${photo ? ' hidden' : ''}>${missing}</span>` +
-    (photo ? `<img class="uni-photo" src="${esc2(photo)}" alt="" loading="${eager ? 'eager' : 'lazy'}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">` : '');
+    (photo ? `<img class="uni-photo" src="${esc2(photo)}" alt="${esc2(uN(u))}" loading="${eager ? 'eager' : 'lazy'}" decoding="async" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">` : '');
 }
 
 // These are catalog-level opportunities, not a promise or a budget estimate.
 function grantKeyOf(u) {
+  if(!u.fundingUrl) return 'unknown';
   const key = costInfo(u,state.profile).aid;
   return ['need','full','tuition','merit','gov'].includes(key) ? key : 'unknown';
 }
@@ -7596,7 +7602,11 @@ function renderUniversityDetail() {
       ${admissionSimulatorHtml(u)}
       <div id="partner-slot-test_prep"></div>`;
   } else if (state.activeTab === 'cost') {
-    const aidName = u.fundingUrl ? (ru?'Условия опубликованы':'Published funding rules') : fundingLabel(c.aid);
+    const reference=UNI_REFERENCES[u.id] || {};
+    const rate=c.nursing || (p.degreeLevel==='bachelor' ? reference : {});
+    const feeLink=rate.fees || (p.degreeLevel==='bachelor' ? reference.fees : null);
+    const aidLink=u.fundingUrl || reference.aidOffice;
+    const aidName = u.fundingUrl ? (ru?'Условия опубликованы':'Published funding rules') : fundingLabel('unknown');
     const aidExplain = fundingText(u, c, ru);
     const barMax = Math.max(c.total, p.budget, 1);
     tabContent = `
@@ -7609,6 +7619,13 @@ function renderUniversityDetail() {
 
 
         </div>
+        <div class="catalog-source">
+          ${rate.amount ? `<strong>${c.nursing ? majorLabel('Nursing') : (ru?'Бакалавриат':'Undergraduate')} · ${rate.year}</strong>
+          <div>${rate.amount.toLocaleString(ru?'ru-RU':'en-US')} ${rate.currency} ${ru?'в год по данным вуза':'per year, university rate'}${rate.fxDate ? ` · ${ru?'курс ЕЦБ на':'ECB rate on'} ${rate.fxDate}` : ''}</div>
+          ${c.nursing && rate.usd<c.tuition ? `<small>${ru?'В подборе оставили более высокую оценку каталога.':'Matching retains the higher catalog estimate.'}</small>` : ''}` : `<strong>${ru?'Оценка каталога. Тариф программы не сверён.':'Catalog estimate. Program fee unverified.'}</strong>`}
+          ${feeLink ? `<a href="${esc2(feeLink)}" target="_blank" rel="noopener noreferrer">${ru?'Уточнить стоимость в вузе':'Check university fees'} ↗</a>` : ''}
+          ${reference.ipedsTuition && p.degreeLevel==='bachelor' ? `<small>${ru?'Для сравнения, обучение и сборы для студентов из других штатов':'Historical out-of-state tuition and fees'} · 2024/25 · IPEDS · ${money(reference.ipedsTuition)}</small>` : ''}
+        </div>
         <div class="budget-viz">
           <div class="bv-row"><span>${ru ? 'Полная цена' : 'Full price'}</span><div class="bv-track"><i style="width:${Math.round(c.total / barMax * 100)}%"></i></div><b>${money(c.total)}</b></div>
 
@@ -7620,8 +7637,8 @@ function renderUniversityDetail() {
         <h4>${ru ? 'Финансовая помощь' : 'Financial aid'}</h4>
         <div class="aid-type a-${c.aid}">${aidName}</div>
         <p class="block-note">${typoDash(aidExplain)}</p>
-        ${u.fundingUrl ? `<a href="${esc2(u.fundingUrl)}" target="_blank" rel="noopener noreferrer">${ru?'Условия на сайте вуза':'Official funding rules'} ↗</a>` : ''}
-        <p class="fine-print">${typoDash(ru ? 'Оценка в долларах США. Дата проверки цен неизвестна. Точные цифры и сроки подачи на помощь — на сайте вуза' : 'Unverified estimates in USD. Check exact numbers and aid deadlines on the university website')}${uniSite(u) ? `: <a href="${uniSite(u)}" target="_blank" rel="noopener noreferrer">${uniSite(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')}</a>` : ''}.</p>
+        ${aidLink ? `<a href="${esc2(aidLink)}" target="_blank" rel="noopener noreferrer">${u.fundingUrl ? (ru?'Условия на сайте вуза':'Official funding rules') : (ru?'Отдел финансовой помощи':'Financial aid office')} ↗</a>` : ''}
+        <p class="fine-print">${typoDash(ru ? 'Итог в долларах США ориентировочный. Расходы зависят от программы, гражданства и проживания. Проверь сборы и сроки на сайте вуза' : 'Unverified estimates in USD. Check exact numbers and aid deadlines on the university website')}${uniSite(u) ? `: <a href="${uniSite(u)}" target="_blank" rel="noopener noreferrer">${uniSite(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')}</a>` : ''}.</p>
       </div>`;
   } else {
     tabContent = whyTabHtml(u, p);
@@ -7642,7 +7659,7 @@ function renderUniversityDetail() {
         <p class="ud-loc">${uC(u)}, ${cName(u.country)}${factsLine ? ' · ' + factsLine : ''}</p>
         <h1>${uN(u)}</h1>
         ${d ? `<p class="ud-tag">${L2(d.tag)}</p>` : ''}
-        ${Object.keys(u.programSources||{}).length ? `<div class="program-links">${Object.entries(u.programSources).map(([m,url])=>`<a href="${esc2(url)}" target="_blank" rel="noopener noreferrer">${esc2(majorLabel(m))} · ${url.includes('nces.ed.gov')?(ru?'Выпуски 2023/24, NCES':'2023/24 completions, NCES'):(ru?'Программа вуза':'Program page')} ↗</a>`).join('')}<small>${ru?'Проверь набор и требования на свой год поступления.':'Check intake and prerequisites for your year.'}</small></div>` : ''}
+        ${Object.keys(u.programSources||{}).length ? `<div class="program-links">${Object.entries(u.programSources).map(([m,url])=>`<a href="${esc2(url)}" target="_blank" rel="noopener noreferrer">${esc2(majorLabel(m))} · ${url.includes('nces.ed.gov')?(ru?'Выпуски 2024/25, NCES':'2024/25 completions, NCES'):(ru?'Программа вуза':'Program page')} ↗</a>`).join('')}<small>${ru?'Проверь набор и требования на свой год поступления.':'Check intake and prerequisites for your year.'}</small></div>` : ''}
         ${grantBadge(u)}
       </div>
       <div class="ud-actions">
@@ -8129,7 +8146,16 @@ async function checkPaymentReturn(userId) {
   }, true); // capture=true: события load у <img> не всплывают
   document.addEventListener('error', e => {
     if (!e.target.classList?.contains('uni-photo')) return;
-    const placeholder = e.target.previousElementSibling;
+    const img=e.target;
+    if(!img.dataset.retried){
+      const src=new URL(img.src,document.baseURI);
+      if(['thumb.wikimedia.org','upload.wikimedia.org'].includes(src.hostname) && src.pathname.includes('/thumb/')){
+        img.dataset.retried='1';
+        const backup=src.pathname.replace(/\/\d+px-/, '/500px-');
+        if(backup!==src.pathname){src.pathname=backup;img.src=src.href;return;}
+      }
+    }
+    const placeholder = img.previousElementSibling;
     if (placeholder?.classList.contains('uni-photo-unavailable')) placeholder.hidden = false;
     e.target.remove();
   }, true);
