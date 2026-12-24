@@ -13876,3 +13876,22 @@ html[data-theme=dark] #landing .lp-footer{border-top:none}
 }
 [data-theme=winter] body:has(#landing:not(.hidden)) #snowfall i:nth-child(3n){opacity:.42;scale:.63;box-shadow:none}
 [data-theme=winter] body:has(#landing:not(.hidden)) #snowfall i:nth-child(7n){opacity:.62;scale:1.55;filter:blur(1.7px)}
+
+.tracker-summary { display:none }
+.program-links a { display:block; padding:6px 0; color:var(--brand); overflow-wrap:anywhere }
+@media (max-width:760px) {
+  .acc-cols .acc-tiles { display:none }
+  .acc-cols { grid-template-columns:minmax(0,1fr) }
+  .tracker-layout .pg-rail { order:-1; grid-template-columns:minmax(0,1fr) }
+  .tracker-summary {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px;
+    align-items:center; padding:14px 16px; background:var(--surface);
+    color:var(--ink); font:inherit; font-size:14px; text-align:left;
+    border:1px solid var(--brand-border); border-radius:16px; cursor:pointer;
+  }
+  .tracker-summary small { color:var(--ink-soft); font-size:13px }
+  .tracker-summary::after { content:''; grid-area:1/2/3/3; width:8px; height:8px;
+    border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); margin-right:4px }
+  .tracker-summary[aria-expanded=true]::after { transform:rotate(225deg) }
+  .tracker-summary[aria-expanded=false] ~ .rail-card { display:none }
+}

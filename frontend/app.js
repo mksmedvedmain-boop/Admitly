@@ -128,14 +128,10 @@ function startTides(){
   g.clearRect(0,0,w,h);
   const mid=h*.57;
   if(night){
-   for(let i=0;i<85;i++){
-    let x=rand(i)*w,y=(.14+rand(i+182)*.41)*h;
-    g.globalAlpha=.6+.33*Math.sin(i+t*.9);ellipse(x,y,rand(i+4)+.35,rand(i+4)+.35,'#e1f6ff')
-   }
-   const groups=[[[0,18],[29,5],[58,19],[91,14],[102,41],[142,34],[140,4],[91,14]],[[0,4],[28,37],[59,11],[90,42],[120,0]]];
-   groups.forEach((pts,j)=>{
-    let scale=Math.min(1.35,w/390,h/152);
-    let list=pts.map(([x,y])=>[(j?w*.94-120*scale:w*.06)+x*scale,h*(j?.22:.29)+y*scale]);
+   points.forEach(([x,y,r],i)=>{
+    g.globalAlpha=.54+.24*Math.sin(i+t*.9);ellipse(x,y,r,r,'#e1f6ff')
+   })
+   patterns.forEach(list=>{
     g.globalAlpha=.85;g.strokeStyle='#a1ccffae';g.lineWidth=1;g.beginPath();list.forEach(([x,y])=>g.lineTo(x,y));g.stroke();
     list.forEach(([x,y],i)=>{glow(x,y,10+Math.sin(t+i)*2,'#90cbffcc');ellipse(x,y,1.9,1.9,'white')})
    });g.globalAlpha=1;
@@ -146,8 +142,21 @@ function startTides(){
   if(now-last>32){t+=Math.min(.06,(now-last)/1000);last=now;paint()}
   raf=requestAnimationFrame(frame)
  }
+ let points=[],patterns=[];
  function size(){
   cancelAnimationFrame(raf);w=c.clientWidth;h=c.clientHeight;night=modeNow()==='dark';
+  if(night && w && h){
+   const groups=[[[0,18],[29,5],[58,19],[91,14],[102,41],[142,34],[140,4],[91,14]],[[0,4],[28,37],[59,11],[90,42],[120,0]]];
+   const scale=Math.min(1.35,w/390,h/152);
+   patterns=groups.map((pts,j)=>pts.map(([x,y])=>[(j?w*.94-120*scale:w*.06)+x*scale,h*(j?.26:.32)+y*scale]));
+   const nodes=patterns.flat(),cols=Math.ceil(w/30),rows=Math.ceil(h/28);
+   points=[];
+   for(let i=0;i<cols*rows;i++){
+    const x=(i%cols+.18+.64*rand(i))*w/cols;
+    const y=(Math.floor(i/cols)+.18+.64*rand(i+182))*h/rows;
+    if(nodes.every(([a,b])=>Math.hypot(a-x,b-y)>13))points.push([x,y,.45+.6*rand(i+42)]);
+   }
+  }
   let d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);paint();raf=requestAnimationFrame(frame)
  }
  const obs=new IntersectionObserver(es=>{visible=es[0].isIntersecting;size()});obs.observe(c);
@@ -1663,7 +1672,7 @@ function fromApiUni(u) {
   const local = UNIVERSITIES.find(x => x.id === u.id) || {};
   const extra = UNI_EXTRA[u.id] || {};
   return {
-    ...u,
+    ...u, _criteria:deckCriteria(),
     photo: u.photo || local.photo || UNI_PHOTO_EXTRA[u.id],
     website: u.website || local.website || extra.website,
     desc: u.desc || local.desc || extra.desc,
@@ -1988,7 +1997,7 @@ async function restorePassed(id) {
   } catch (e) { return; } // ошибка уже показана тостом внутри apiRequest
   state.recentPasses.splice(idx, 1);
   state.disliked = state.disliked.filter(x => x.id !== id);
-  state.deck.unshift(u);
+  if(eligibleForDeck(u)) state.deck.unshift(u);
   toast(t('restored_card', uN(u)));
   renderDiscover();
 }
@@ -2047,19 +2056,13 @@ function fundingLabel(key) {
   return L2(labels[key] || ['Условия нужно уточнить','Check funding rules']);
 }
 function grantBadge(u) {
+  if(u.fundingUrl) return `<span class="uni-grant grant-unknown">${ICONS.spark}<span>${isRu()?'Есть условия помощи':'Aid policies available'}</span></span>`;
   return `<span class="uni-grant grant-unknown">${ICONS.spark}<span>${fundingLabel(grantKeyOf(u))}</span></span>`;
 }
 function budgetText(c,ru) {
   if(c.gap) return ru ? `До полной цены не хватает ${fmtMoney(c.gap)} в год. Подтверждённая сумма помощи не указана.` : `Annual gap before aid: ${fmtMoney(c.gap)}. Funding is not yet known.`;
   return ru ? 'По оценке каталога хватает без помощи. Проверь сборы, страховку и дорогу.' : 'Within budget before aid. Check fees, insurance and travel.';
 }
-const aidPages = {
-  4:'https://admission.usc.edu/prospective-students/how-to-apply/international-students/',
-  20:'https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist',
-  25:'https://financialaid.stanford.edu/undergrad/how/international.html',
-  28:'https://finaid.cornell.edu/frequently-asked-questions-about-international-financial-aid',
-  201:'https://college.harvard.edu/guides/understanding-your-financial-aid-award-international-students'
-};
 function fundingText(u,c,ru) {
   const notes={
     4:['Иностранцы могут участвовать в конкурсе при подаче в срок. Стипендия не покрывает все расходы.','International applicants can compete by applying on time. Awards do not cover all costs.'],
@@ -2068,7 +2071,8 @@ function fundingText(u,c,ru) {
     28:['Для иностранных абитуриентов запрос помощи влияет на отбор. Cornell покрывает подтверждённую потребность зачисленных студентов, подавших заявку на помощь. Вклад семьи определяет вуз.','International admission is need-aware. Cornell meets demonstrated need for admitted aid applicants. Cornell determines the family contribution.'],
     201:['При оценке нуждаемости Harvard учитывает в том числе питание, жильё и поездки. Вклад семьи рассчитывается индивидуально.','Harvard considers food, housing and travel when assessing need. Family contributions vary.']
   };
-  if(state.profile.degreeLevel==='bachelor' && notes[u.id]) return notes[u.id][ru?0:1];
+  if(u.fundingUrl && !notes[u.id]) return ru?'Вуз опубликовал условия. Уточни ограничения по гражданству, программе и срокам. Выплата не гарантирована.':'Check citizenship, program and deadline restrictions. Awards are not guaranteed.';
+  if(u.fundingUrl && notes[u.id]) return notes[u.id][ru?0:1];
   if(c.aid==='gov')return ru?'Проверь требования к гражданству и резидентству, квоты и сроки. Страна проживания не определяет право на помощь.':'Check citizenship, residency, quotas and deadlines. Country alone cannot determine eligibility.';
   return ru?'Проверь условия именно своей программы. Помощь не вычитается из цены до подтверждения суммы.':'Check the rules for your program. No award is deducted until its amount is known.';
 }
@@ -2556,22 +2560,25 @@ function onSimSliderChange(uniId) {
     <p style="font-size:12.5px;color:var(--ink-soft);margin:10px 0 0;">${t('sim_explain_' + explain.weakerSignal)}</p>`;
 }
 
-/* buildDeck() больше не считает подборку локально — deck теперь всегда
-   приходит с бэкенда (GET /universities?user_id=), который сам фильтрует по
-   continents/countries, откатывается на полный список при пустом фильтре
-   (deckFallback), исключает уже свайпнутые вузы и сортирует по Match Score.
-   Эта функция просто оборачивает запрос и кладёт результат в state.deck. */
+/* Keep restored cards subject to the same criteria as fresh API results. */
+function eligibleForDeck(u) {
+  const p = state.profile;
+  const majors = p.majors?.length ? p.majors : [p.major];
+  return u.cost>0 && u.cost<=p.budget && (!p.needsAid || !!u.fundingUrl)
+    && (!p.continents?.length || p.continents.includes(u.continent))
+    && (!p.countries?.length || p.countries.includes(u.country))
+    && majors.some(m=>u.programSources?.[m])
+    && (!u._criteria || u._criteria===deckCriteria());
+}
+function deckCriteria(){
+  const p=state.profile;
+  return JSON.stringify([p.degreeLevel,p.homeCountry,p.majors,p.major,p.needsAid]);
+}
 async function buildDeck() {
   const res = await apiFetchDeck(state.userId);
-  // ИСПРАВЛЕНИЕ: раньше deckFallback угадывался на фронте эвристикой
-  // "rows.length === 50" — верно, только пока в базе было ровно 50
-  // университетов. После того как seed_data.py вырос до 200 записей,
-  // эта проверка почти никогда не совпадала, и подсказка "под твои фильтры
-  // ничего не нашлось, показываем всё" на Discover перестала появляться.
-  // Теперь бэкенд сам сообщает об этом явно через заголовок (main.py).
-  state.deckFallback = res.headers.get('X-Deck-Fallback') === 'true';
+  state.deckFallback = false;
   const rows = await res.json();
-  state.deck = rows.filter(u => !(u.id === 193 && state.profile.degreeLevel === 'bachelor')).map(fromApiUniScored);
+  state.deck = rows.filter(eligibleForDeck).map(fromApiUniScored);
   state.deck.sort((a, b) => b._match - a._match);
   state.deck.forEach(u => { state.uniCache[u.id] = u; });
   state.deckError = null;
@@ -4745,6 +4752,7 @@ function renderOnboarding() {
       </div>
       <div class="field">
         <label>${t('aid_label')}</label>
+        <p class="block-note">${isRu()?'При выборе «Да» покажем только вузы с опубликованными условиями помощи для твоей категории. Год учёбы с проживанием должен укладываться в бюджет до скидок.':'Yes limits results to published funding options for your applicant group. Tuition and living costs must fit your budget before aid.'}</p>
         <div class="chip-group">
           ${chip(t('aid_yes'), p.needsAid === true, `setAid(true)`)}
           ${chip(t('aid_no'), p.needsAid === false, `setAid(false)`)}
@@ -6375,8 +6383,10 @@ function renderDiscover() {
   } else if (deck.length === 0) {
     cardsHtml = `<div class="deck-empty">
         <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15c1 1 5 1 6 0"/></svg>
-        <h3>${t('deck_empty_title')}</h3>
-        <p>${t('deck_empty_body')}</p>
+        <h3>${isRu()?'Новых совпадений нет':'No new matches'}</h3>
+        <p>${isRu()?'Проверяем специальность, уровень, регион и полную стоимость года. Данные есть не для всех программ.':'We check the program, degree, location and full annual cost. Coverage is incomplete.'}
+        ${state.profile.needsAid ? (isRu()?'Для помощи нужны страна проживания и опубликованные условия.':'Aid requires a home country and published funding rules.') : ''}</p>
+        <button class="btn btn-ghost" onclick="editOnboardingProfile()">${isRu()?'Изменить критерии':'Edit preferences'}</button>
         <button class="btn btn-primary" onclick="go('matches')" style="margin-top:10px;">${t('view_matches')}</button>
         ${(state.swipeHistory || []).length ? `<button class="btn btn-ghost" onclick="undoSwipe()" style="margin-top:6px;">${ICONS.undo} ${state.lang === 'ru' ? 'Вернуть прошлую карточку' : 'Undo last swipe'}</button>` : ''}
       </div>`;
@@ -6592,7 +6602,7 @@ async function undoSwipe() {
       state.recentPasses = state.recentPasses.filter(x => x.id !== u.id);
     }
     state.deck = state.deck.filter(x => x.id !== u.id);
-    state.deck.unshift(u);
+    if(eligibleForDeck(u)) state.deck.unshift(u);
     state.returningId = u.id;
     toast(state.lang === 'ru' ? `Вернули: ${uN(u)}` : `Restored: ${uN(u)}`);
   } catch (e) {
@@ -6959,6 +6969,7 @@ function apCardHtml(r, idx, flash) {
 /* Правая колонка заявок: ближайшие дедлайны, реальный прогресс подготовки
    (чек-лист документов) и следующие шаги из milestones. Никаких
    синтетических процентов эссе и «напоминаний из воздуха». */
+let trackerExpanded=false;
 function appRailHtml(rows) {
   const ru = state.lang === 'ru';
   const active = rows.filter(isActiveRow).sort((a, b) => a.meta.daysLeft - b.meta.daysLeft);
@@ -6972,6 +6983,10 @@ function appRailHtml(rows) {
     .filter(Boolean).sort((a, b) => a.date - b.date).slice(0, 3);
 
   return `
+    <button class="tracker-summary" aria-expanded="${trackerExpanded}" onclick="trackerExpanded=!trackerExpanded;this.setAttribute('aria-expanded',String(trackerExpanded))">
+      <b>${ru?'Дедлайны, прогресс и задачи':'Deadlines, progress and tasks'}</b>
+      <small>${upcoming.length ? fmtDeadlineDate(upcoming[0].meta.date)+' · ' : ''}${ru?'Документы':'Documents'} ${docsReady}/${docsTotal}</small>
+    </button>
     <div class="rail-card">
       <div class="rail-head">
         <h4 class="rail-title">${ru ? 'Ближайшие дедлайны' : 'Upcoming deadlines'}</h4>
@@ -7041,7 +7056,7 @@ function renderTrackerList() {
     </div>
     ${trackerTabs()}
     ${rows.length === 0 ? trackerEmptyHtml('empty_tracker', true) : `
-    <div class="pg-layout ${enter ? 'tr-enter' : ''}">
+    <div class="pg-layout tracker-layout ${enter ? 'tr-enter' : ''}">
       <div class="pg-main">
         <div class="app-filters">
           ${chip('all', ru ? 'Все' : 'All', rows.length)}
@@ -7581,7 +7596,7 @@ function renderUniversityDetail() {
       ${admissionSimulatorHtml(u)}
       <div id="partner-slot-test_prep"></div>`;
   } else if (state.activeTab === 'cost') {
-    const aidName = fundingLabel(c.aid);
+    const aidName = u.fundingUrl ? (ru?'Условия опубликованы':'Published funding rules') : fundingLabel(c.aid);
     const aidExplain = fundingText(u, c, ru);
     const barMax = Math.max(c.total, p.budget, 1);
     tabContent = `
@@ -7605,7 +7620,7 @@ function renderUniversityDetail() {
         <h4>${ru ? 'Финансовая помощь' : 'Financial aid'}</h4>
         <div class="aid-type a-${c.aid}">${aidName}</div>
         <p class="block-note">${typoDash(aidExplain)}</p>
-        ${p.degreeLevel==='bachelor' && aidPages[u.id] ? `<a href="${aidPages[u.id]}" target="_blank" rel="noopener noreferrer">${ru?'Условия на сайте вуза':'Official funding rules'} ↗</a>` : ''}
+        ${u.fundingUrl ? `<a href="${esc2(u.fundingUrl)}" target="_blank" rel="noopener noreferrer">${ru?'Условия на сайте вуза':'Official funding rules'} ↗</a>` : ''}
         <p class="fine-print">${typoDash(ru ? 'Оценка в долларах США. Дата проверки цен неизвестна. Точные цифры и сроки подачи на помощь — на сайте вуза' : 'Unverified estimates in USD. Check exact numbers and aid deadlines on the university website')}${uniSite(u) ? `: <a href="${uniSite(u)}" target="_blank" rel="noopener noreferrer">${uniSite(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')}</a>` : ''}.</p>
       </div>`;
   } else {
@@ -7627,6 +7642,7 @@ function renderUniversityDetail() {
         <p class="ud-loc">${uC(u)}, ${cName(u.country)}${factsLine ? ' · ' + factsLine : ''}</p>
         <h1>${uN(u)}</h1>
         ${d ? `<p class="ud-tag">${L2(d.tag)}</p>` : ''}
+        ${Object.keys(u.programSources||{}).length ? `<div class="program-links">${Object.entries(u.programSources).map(([m,url])=>`<a href="${esc2(url)}" target="_blank" rel="noopener noreferrer">${esc2(majorLabel(m))} · ${url.includes('nces.ed.gov')?(ru?'Выпуски 2023/24, NCES':'2023/24 completions, NCES'):(ru?'Программа вуза':'Program page')} ↗</a>`).join('')}<small>${ru?'Проверь набор и требования на свой год поступления.':'Check intake and prerequisites for your year.'}</small></div>` : ''}
         ${grantBadge(u)}
       </div>
       <div class="ud-actions">
@@ -7781,10 +7797,7 @@ async function toggleLike(id) {
     if (isSaved) {
       await apiDeleteSwipe(state.userId, id); // DELETE — убирает свайп из истории, вуз снова может попасть в deck
       state.liked = state.liked.filter(x => x.id !== id);
-      if (state.deckFallback || (
-        (!state.profile.continents.length || state.profile.continents.includes(u.continent)) &&
-        (!state.profile.countries.length || state.profile.countries.includes(u.country))
-      )) {
+      if (eligibleForDeck(u)) {
         state.deck = [...state.deck.filter(x => x.id !== id), u].sort((a, b) => b._match - a._match || a.id - b.id);
       }
       removeTrackerEntry(id); // Application Tracker: карточка заявки пропадает вместе с лайком
