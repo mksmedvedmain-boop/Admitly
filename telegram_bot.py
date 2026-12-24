@@ -31,7 +31,7 @@ from typing import Callable
 log = logging.getLogger("admitly.telegram_bot")
 
 API_ROOT = "https://api.telegram.org/bot{token}/{method}"
-DEFAULT_SITE_URL = "https://admitly-v2.onrender.com"
+DEFAULT_SITE_URL = "https://admitly-app.onrender.com"
 
 # Пауза перед повтором после сетевой ошибки (секунды), с ростом до потолка.
 _RETRY_MIN = 3

@@ -1,7 +1,30 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
 venv/
-unimatch.db
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases and logs
 *.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.log
+
+# Editor and OS files
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+node_modules/
