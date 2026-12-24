@@ -13854,3 +13854,25 @@ html[data-theme=dark] #landing .lp-footer{border-top:none}
 @media(max-width:760px){
  [data-theme=winter] #landing .snowDepth{top:22%}
 }
+
+.snowDepth .firEdge{
+ position:absolute;left:-2%;width:min(17vw,310px);height:auto;
+ filter:drop-shadow(3px 12px 9px #345e8c40);
+ pointer-events:none;transform:translateY(-50%);
+}
+.snowDepth .firEdge:nth-child(odd){left:auto;right:-2%;scale:-1 1}
+.snowDepth .firEdge:nth-child(4){width:min(14vw,250px)}
+@media(max-width:1550px){
+ .snowDepth .firEdge,.snowDepth .firEdge:nth-child(4){width:clamp(115px,calc(50vw - 548px),220px)}
+}
+@media(max-width:1100px){
+ .snowDepth .firEdge{opacity:.83;width:114px;left:-32px}
+ .snowDepth .firEdge:nth-child(odd){right:-32px}
+ .snowDepth .firEdge:nth-child(4){display:none}
+}
+@media(max-width:760px){
+ .snowDepth .firEdge{width:clamp(85px,24vw,110px);left:-20px}
+ .snowDepth .firEdge:nth-child(odd){right:-20px}
+}
+[data-theme=winter] body:has(#landing:not(.hidden)) #snowfall i:nth-child(3n){opacity:.42;scale:.63;box-shadow:none}
+[data-theme=winter] body:has(#landing:not(.hidden)) #snowfall i:nth-child(7n){opacity:.62;scale:1.55;filter:blur(1.7px)}

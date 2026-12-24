@@ -3590,6 +3590,26 @@ function painTitleMarkup() {
 
 // Render the snow once per layout. Ridge height follows the width of the
 // screen, independently of how long the content and scroll animations are.
+let firLayoutObserver;
+function alignWinterEdges(){
+  firLayoutObserver?.disconnect();
+  const field=document.querySelector('#landing .snowDepth');
+  if(!field || !window.ResizeObserver)return;
+  const sections=['.lp-dawn','#lp-how','#lp-how','.lp-roadmap','.lp-cta-section'].map(sel=>document.querySelector('#landing '+sel));
+  const edges=field.querySelectorAll('.firEdge');
+  function position(){
+    const base=field.getBoundingClientRect();
+    if(!base.height)return;
+    const rects=sections.map(el=>el.getBoundingClientRect());
+    edges.forEach((canvas,i)=>{
+      const rect=rects[i];
+      canvas.style.top=(rect.top-base.top+(i===2?rect.height*.56:0))+'px';
+    });
+  }
+  firLayoutObserver=new ResizeObserver(position);
+  [field,...sections].forEach(el=>firLayoutObserver.observe(el));
+  position();
+}
 function paintSnowfield() {
   const canvas = document.querySelector('.snowDepth canvas');
   if (!canvas || modeNow() !== 'winter') return;
@@ -3642,6 +3662,83 @@ function paintSnowfield() {
       ctx.fillRect(x,y-r,1,2*r+1);
     }
   }
+  ctx.globalAlpha=1;
+  // Paired prints in the powder, with a bright lip on the sunlit edge.
+  for(const [side,y0,steps] of [[1,.25,11],[-1,.61,12]]){
+    const scale=compact ? .76 : 1;
+    for(let i=0;i<steps;i++){
+      const t=i/(steps-1);
+      const x=w*(.014+.119*Math.sin(t*Math.PI));
+      ctx.save();
+      ctx.translate(side===1?x:w-x,h*y0+i*35*scale);
+      ctx.rotate(-side*.65*Math.cos(t*Math.PI));
+      ctx.scale(scale,scale);
+      ctx.globalAlpha=.54*Math.sin(t*Math.PI);
+      for(const [dx,dy,rx,ry] of [[-4,-6,2.4,5],[4,-5,2.4,5],[0,2,2,3],[-1,8,1.9,3]]){
+        const shade=ctx.createLinearGradient(0,dy-ry,0,dy+ry);
+        shade.addColorStop(0,'#527ba8');shade.addColorStop(.64,'#94b9d9');shade.addColorStop(1,'#fff');
+        ctx.fillStyle=shade;ctx.beginPath();ctx.ellipse(dx,dy,rx,ry,dx*.05,0,Math.PI*2);ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+  canvas.parentNode.querySelectorAll('.firEdge').forEach((el,i)=>paintFir(el,random,i));
+}
+
+// Draw at a separate resolution so the needles never stretch with page height.
+function paintFir(canvas,random,index){
+  canvas.width=640;canvas.height=600;
+  const c=canvas.getContext('2d');
+  if(!c)return;
+  c.scale(2,2);
+  c.lineCap='round';
+  function stroke(x,y,x1,y1,color,width){
+    c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.stroke();
+  }
+  function dot(x,y,r,fill){
+    c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+  }
+  function twig(x,y,angle,length,level){
+    c.save();c.translate(x,y);c.rotate(angle);
+    stroke(0,0,length,0,level?'#53605a':'#514d43',level?1.8:5);
+    if(level<2){
+      const count=level?5:9;
+      for(let i=0;i<count;i++){
+        const f=.07+i*.095;
+        twig(f*length,0,(i%2?1:-1)*(.46+random()*.56),length*(.55-f*.36),level+1);
+      }
+    }
+    const colors=['#15424b','#29625f','#417e77','#59968b','#2d6264'];
+    for(let i=0;i<length*1.35;i++){
+      const x=length*random(),dy=(random()-.5)*36;
+      stroke(x,0,x+6+random()*15,dy,colors[Math.floor(random()*colors.length)],.8+random()*.95);
+    }
+    if(level===2 && random()<.7){
+      const p=length*.32;
+      for(let i=0;i<16;i++){
+        const tx=p+i*length*.038,ty=-7+Math.sin(i*.45)*1.6;
+        dot(tx,ty,3+random()*3,'#aecfe1');
+        dot(tx,ty-2,2+random()*3,'#f8fcff');
+      }
+    }
+    c.restore();
+  }
+  const tilt=[.28,-.38,.46,-.17,.32][index];
+  const base=150-tilt*155;
+  twig(-30,base,tilt,260,0);
+  twig(-36,base+32,tilt+.45,168,0);
+  for(let i=0;i<4;i++){
+    const x=26+i*48,y=base+(x+30)*Math.tan(tilt)+(i%2?15:-16);
+    if(i===1||i===3){
+      for(const [dx,dy] of [[0,0],[-9,7],[2,11]]){
+        dot(x+dx,y+dy,5.6,'#903740');dot(x+dx,y+dy-1,4.7,'#d95149');dot(x+dx-1.6,y+dy-3,1.5,'#ffb595');
+      }
+    }else{
+      const glow=c.createRadialGradient(x,y,0,x,y,40);
+      glow.addColorStop(0,'#fff4c9');glow.addColorStop(.26,'#ffca5688');glow.addColorStop(1,'#ffc05600');
+      dot(x,y,40,glow);dot(x,y,4.6,'#fff9d8');
+    }
+  }
 }
 matchMedia('(max-width:760px)').addEventListener('change',paintSnowfield);
 
@@ -3651,7 +3748,7 @@ function renderLanding() {document.getElementById('tides')?.dispose?.();
     <div class="lp-bg-fx" aria-hidden="true">
       <div class="lp-bg-fx-day">${heroDayMotesMarkup()}${heroDayMistMarkup()}${heroDayCloudsMarkup()}${oceanDetails()}${heroFishMarkup()}${heroSeaBubblesMarkup()}${seaFloorMarkup()}</div>
       <div class="lp-bg-fx-night">${nightSkyMarkup(110, true)}<div class="earthRim"></div></div>
-      <div class="snowDepth"><canvas></canvas></div>
+      <div class="snowDepth"><canvas></canvas>${[17,35,51,70,86].map(y=>`<canvas class="firEdge" style="top:${y}%"></canvas>`).join('')}</div>
       <div class="lp-bg-fx-fade"></div>
     </div>
     <header class="hd" id="lp-header">
@@ -3886,7 +3983,7 @@ function renderLanding() {document.getElementById('tides')?.dispose?.();
   initCmpAnimation();
   initLpAnimText();
   initLpDayArcScroll();
-  initSeaFloorSync();startTides();paintSnowfield();
+  initSeaFloorSync();startTides();paintSnowfield();alignWinterEdges();
   initLpCountUp();
   lpHeaderSync();
   initLpMobileCtaBar();
