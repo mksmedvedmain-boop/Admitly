@@ -4446,19 +4446,6 @@ function initLpMarqueeScroll() {
 }
 
 
-function stepLandscape(){
-  const pines = [[8,81,.78],[24,80,.51],[40,84,.95],[57,82,.48],[215,79,.45],[235,80,.7],[253,81,.51],[271,86,.95],[294,86,1.22],[317,89,.85]];
-  return '<svg class="stepLandscape" viewBox="0 0 330 96" aria-hidden="true" focusable="false">'+
-    '<circle class="obSun" cx="100" cy="39" r="18"/><path class="obMoon" fill="#feebbf" d="M106 13a18 18 0 1 0 13 27 16 16 0 0 1-13-27"/>'+
-    '<path fill="var(--ridge)" d="M0 66 64 36 83 48 137 20 165 44 188 33 220 54 275 28 330 61V91H0Z"/>'+
-    '<path fill="var(--cap)" d="m104 37 33-17 19 16-18-6-4 5-6-4zm149 1 22-10 23 14-22-6-4 4-6-5Z"/>'+
-    '<path fill="var(--hill)" d="M0 53Q80 49 139 71Q225 40 330 58V93H0Z"/>'+
-    '<path fill="var(--bank)" d="M0 71 Q77 61 167 78T330 66V96H0Z"/>'+
-    pines.map(([x,y,k])=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path fill="var(--pine)" d="M-1 0v-6h-13l9-13h-6l8-12h-4l7-15 7 15H3l8 12H5l9 13H1v6Z"/><path fill="var(--cap)" d="M0-46 6-33 0-36 -6-33ZM-9-20l6-10 3 2 3-2 6 10-9-4Z"/></g>').join('')+
-    '<g class="obFlurry" fill="currentColor">'+Array.from({length:34},(_,i)=>'<circle cx="'+((i*73+11)%330)+'" cy="'+(5+(i*i*11+i*7)%72)+'" r="'+(.75+i%3*.45)+'"/>').join('')+'</g>'+
-    '<path class="obRiver" d="M130 67q68 2 17 10t10 16h37q-64-10-28-14t-36-12" fill="var(--river)"/></svg>';
-}
-
 function renderOnboarding() {
   bindObFitResize();
   const p = state.profile;
@@ -4675,13 +4662,13 @@ function renderOnboarding() {
             <div class="ob-step-label">${title}</div>
           </div>`).join('')}
       </div>
-      ${stepLandscape()}
       <div class="ob-brand-facts">${renderObSideFacts()}</div>
     </aside>`;
 
   document.getElementById('onboarding').innerHTML = `
     ${brandPanel}
     <main class="ob-form-panel ${s <= 1 ? 'ob-compact' : ''}${s === 3 ? ' ob-map-step' : ''}${s === 4 ? ' ob-finished' : ''}">
+      <div class="obAtmosphere" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="ob-card-col">
         <div class="ob-card">
           <div class="ob-mobile-bar">
@@ -4689,7 +4676,7 @@ function renderOnboarding() {
               <button class="ob-mobile-home" onclick="backToLanding()">${ICONS.back} ${state.profileBeforeEdit ? (isRu() ? 'Отмена' : 'Cancel') : (isRu() ? 'Главная' : 'Home')}</button>
               ${langSwitcher()}
             </div>
-            ${stepLandscape()}<div class="ob-progress">${OB_STEPS.map((_, i) => `<i class="${i <= s ? 'done' : ''}"></i>`).join('')}</div>
+            <div class="ob-progress">${OB_STEPS.map((_, i) => `<i class="${i <= s ? 'done' : ''}"></i>`).join('')}</div>
           </div>
           <div class="${isStepChange ? 'ob-step' : ''}">${inner}</div>
         </div>
