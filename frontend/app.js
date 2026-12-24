@@ -43,6 +43,7 @@ applyMode(modes.includes(storedTheme)?storedTheme:'winter');
 function chooseSeason(mode){
   lsSet(THEME_KEY,mode);
   applyMode(mode);
+  paintSnowfield();
   document.getElementById('seasons')?.close();
 }
 function themeSwitcher(extraClass){
@@ -3587,31 +3588,62 @@ function painTitleMarkup() {
 }
 
 
-// Continuous snowpack below the campus. All positions are relative to the landing page.
-function winterDepthMarkup() {
-  const ridges = [
-    'M0 94 C250 64 397 310 922 168 S1310 42 1600 95',
-    'M0 46 C405 12 604 344 1098 184 Q1400 74 1600 138',
-    'M0 130 C326 24 492 96 777 167 S1255 279 1600 82',
-    'M0 63 C438 216 595 238 978 124 S1412 80 1600 145'
-  ];
-  const banks = ridges.map((path,i) => `
-    <svg class="snowBank" viewBox="0 0 1600 540" preserveAspectRatio="none" style="top:${[1,22,47,73][i]}%">
-      <defs><linearGradient id="powder${i}" x2="0" y2="1">
-        <stop stop-color="#fff"/><stop offset=".31" stop-color="#f6fcff"/>
-        <stop offset=".56" stop-color="#bbdef7" stop-opacity=".55"/>
-        <stop offset="1" stop-color="#89b8df" stop-opacity="0"/>
-      </linearGradient></defs>
-      <path d="${path} V540H0Z" fill="url(#powder${i})"/>
-      <path d="${path}" fill="none" stroke="#fff" stroke-width="3"/>
-      <path d="${path}" transform="translate(0 26)" fill="none" stroke="#b1d6ee" stroke-opacity=".38" stroke-width="2"/>
-    </svg>`).join('');
-  const crystals = Array.from({length:72},(_,i) => {
-    const x = (i*37%97)/97*24;
-    return `<i style="left:${i%2?x:100-x}%;top:${(i*53%101)*.95}%;width:${i%9===0?15:3+i%5}px;animation-delay:-${i%7}s"></i>`;
-  }).join('');
-  return '<div class="snowDepth">'+banks+crystals+'</div>';
+// Render the snow once per layout. Ridge height follows the width of the
+// screen, independently of how long the content and scroll animations are.
+function paintSnowfield() {
+  const canvas = document.querySelector('.snowDepth canvas');
+  if (!canvas || modeNow() !== 'winter') return;
+  const compact = matchMedia('(max-width:760px)').matches;
+  const w = compact ? 450 : 1200, h = compact ? 3900 : 3300;
+  if (canvas.width === w) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.width = w;
+  canvas.height = h;
+  let seed = 719;
+  const random = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+  // Each wind-blown shelf fades sideways into the surrounding powder.
+  // Its lee is cool and soft, while light catches just the upper lip.
+  for (let n=0; n<16; n++) {
+    const side = n%2 ? 1 : -1;
+    const reach = .53 + random()*.53;
+    const y = h*(.041 + n*.061 + random()*.024);
+    const rise = w*(.035 + random()*.095);
+    const bend = random()*3.4, slope = random()-.4;
+    const spread = 88+random()*110;
+    const strength = (.46+random()*.42)*(compact ? .78 : 1);
+    for(let x=0;x<w;x++){
+      const u = (side===1 ? x : w-x)/(w*reach);
+      if(u>=1) continue;
+      const weight = Math.min(1, (1-u)*1.6);
+      const crest = y+rise*(.42*Math.sin(4*u+bend)+slope*u+.064*Math.sin(10*u+2*bend)+.009*Math.sin(29*u));
+      const d = spread*(.7+.3*Math.cos(4*u-bend));
+      const light = ctx.createLinearGradient(0,crest-d,0,crest+d*1.6);
+      light.addColorStop(0,'rgba(87,138,196,0)');
+      light.addColorStop(.29,'rgba(88,136,194,.29)');
+      light.addColorStop(.36,'rgba(99,148,204,.42)');
+      light.addColorStop(.39,'rgba(255,255,255,.96)');
+      light.addColorStop(.44,'rgba(249,253,255,.86)');
+      light.addColorStop(.62,'rgba(231,246,255,.58)');
+      light.addColorStop(1,'rgba(205,230,252,0)');
+      ctx.globalAlpha = strength*weight*weight*(3-2*weight);
+      ctx.fillStyle = light;
+      ctx.fillRect(x,Math.floor(crest-d),1,Math.ceil(d*2.6)+2);
+    }
+  }
+  ctx.fillStyle='#fff';
+  for(let i=0;i<w*4;i++){
+    const x=random()*w,y=random()*h;
+    ctx.globalAlpha=.14+random()*.62;
+    ctx.fillRect(x,y,1,1);
+    if(i%97===0){
+      const r=1+random()*2;
+      ctx.fillRect(x-r,y,r*2+1,1);
+      ctx.fillRect(x,y-r,1,2*r+1);
+    }
+  }
 }
+matchMedia('(max-width:760px)').addEventListener('change',paintSnowfield);
 
 function renderLanding() {document.getElementById('tides')?.dispose?.();
   const L = document.getElementById('landing');
@@ -3619,7 +3651,7 @@ function renderLanding() {document.getElementById('tides')?.dispose?.();
     <div class="lp-bg-fx" aria-hidden="true">
       <div class="lp-bg-fx-day">${heroDayMotesMarkup()}${heroDayMistMarkup()}${heroDayCloudsMarkup()}${oceanDetails()}${heroFishMarkup()}${heroSeaBubblesMarkup()}${seaFloorMarkup()}</div>
       <div class="lp-bg-fx-night">${nightSkyMarkup(110, true)}<div class="earthRim"></div></div>
-      ${winterDepthMarkup()}
+      <div class="snowDepth"><canvas></canvas></div>
       <div class="lp-bg-fx-fade"></div>
     </div>
     <header class="hd" id="lp-header">
@@ -3854,7 +3886,7 @@ function renderLanding() {document.getElementById('tides')?.dispose?.();
   initCmpAnimation();
   initLpAnimText();
   initLpDayArcScroll();
-  initSeaFloorSync();startTides();
+  initSeaFloorSync();startTides();paintSnowfield();
   initLpCountUp();
   lpHeaderSync();
   initLpMobileCtaBar();

@@ -13632,7 +13632,7 @@ html:not([data-theme=winter]) #landing .lp-hero{padding-bottom:clamp(170px,19vw,
 [data-theme=winter] #tides{display:none}
 html[data-theme=winter] #landing .lp-footer{background:linear-gradient(#e6f4ff00,#e6f4ff 32%,#cadff5);border:0}
 html[data-theme=winter] .sea-floor{display:none!important}
-html[data-theme=winter] #landing .lp-bg-fx {background:linear-gradient(175deg,#eaf6ff,#cfebff 20%,#f0f9ff 30%,#bbdcf6 44%,#85b9e2 65%,#4b86bb 84%,#b4d7f0 97%,#dfedff)}
+html[data-theme=winter] #landing .lp-bg-fx {background:linear-gradient(175deg,#eaf6ff,#d6edff 20%,#ecf7ff 29%,#c4ddf6 47%,#a6c7e9 67%,#82abd6 84%,#c0dff6 97%,#dfedff)}
 html[data-theme=winter] #landing .lp-hero{background:linear-gradient(165deg,#adcff2,#ebf6ff 67%,#ffead9);mask-image:linear-gradient(#000 calc(100% - 38px),transparent);padding-bottom:clamp(143px,14vw,235px)}
 html[data-theme=winter] #landing .lp-marquee-section{background:linear-gradient(#ffffff00,#ffffff42,#fff0)}
 html[data-theme=winter] #lp-how .lp-feature-card{background:radial-gradient(ellipse at 10% 110%,#c9e6f8,transparent 58%),linear-gradient(130deg,#f3fbff,#e6f2ff 55%,#dce4fa);border:1px solid #ffffffcf;box-shadow:0 12px 32px #24466a1f}
@@ -13845,24 +13845,12 @@ html[data-theme=dark] #landing .lp-footer{border-top:none}
 .snowDepth{display:none}
 [data-theme=winter] #landing .snowDepth{
  display:block;position:absolute;inset:17% 0 0;overflow:hidden;
- background:
- radial-gradient(ellipse 42% 34% at 45% 28%,#fff9,transparent),
- radial-gradient(ellipse 26% 40% at 4% 68%,#5f92ce73,transparent),
- radial-gradient(ellipse 31% 32% at 91% 76%,#7ce4f969,transparent),
- repeating-linear-gradient(113deg,transparent 0 9%,#fff2 12%,transparent 17% 24%);
- mask-image:linear-gradient(transparent,#000 3%,#000 90%,transparent)
+ background:radial-gradient(ellipse 52% 32% at 20% 27%,#fff9,transparent),
+ radial-gradient(ellipse 40% 27% at 90% 60%,#8cafe040,transparent),
+ radial-gradient(ellipse 62% 40% at 10% 92%,#a7def459,transparent);
+ mask-image:linear-gradient(transparent,#000 6%,#000 92%,transparent)
 }
-.snowDepth:after{content:'';position:absolute;inset:0;opacity:.19;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.7'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
-.snowBank{position:absolute;width:100%;height:24%;left:0;display:block}
-.snowBank:nth-child(even){transform:scaleX(-1)}
-.snowBank:nth-child(3){opacity:.82}
-.snowDepth i{position:absolute;aspect-ratio:1;background:white;opacity:.63;transform:rotate(45deg);border-radius:25%}
-.snowDepth i:nth-of-type(3n){filter:blur(2px);scale:1.75}
-.snowDepth i:nth-of-type(9n+1){clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%);transform:none;animation:iceSpark 6s ease-in-out infinite alternate}
-@keyframes iceSpark{from{opacity:.24;scale:.7}to{opacity:.95;scale:1.15}}
+.snowDepth canvas{display:block;width:100%;height:100%}
 @media(max-width:760px){
- [data-theme=winter] #landing .snowDepth{top:23%}
- .snowBank{height:18%;width:135%;left:-17%}
- .snowDepth i{opacity:.36}
+ [data-theme=winter] #landing .snowDepth{top:22%}
 }
-@media(prefers-reduced-motion:reduce){.snowDepth i:nth-of-type(9n+1){animation:none}}
