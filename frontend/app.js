@@ -26,29 +26,157 @@ function updateFavicon() {
   } catch (e) { }
 }
 
-(function initThemeEarly() {
-  let saved = null;
-  try { saved = lsGet(THEME_KEY); } catch (e) { /* приватный режим — просто без сохранения */ }
-  if (saved === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+const modes = ['light','dark','winter'];
+const flake = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">'+[0,60,120,180,240,300].map(a=>'<path transform="rotate('+a+' 12 12)" d="M12 12V2M9 4l3 3 3-3"/>').join('')+'</svg>';
+function modeNow(){return document.documentElement.dataset.theme || 'light'}
+function applyMode(mode){
+  const root=document.documentElement;
+  if(mode==='light') delete root.dataset.theme;
+  else root.dataset.theme=mode;
   updateFavicon();
-})();
-function toggleTheme() {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const next = isDark ? 'light' : 'dark';
-  if (next === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
-  else document.documentElement.removeAttribute('data-theme');
-  try { lsSet(THEME_KEY, next); } catch (e) { }
-  // Перерисовываем переключатели темы там, где они уже на странице (иконка солнце/луна).
-  document.querySelectorAll('.theme-toggle').forEach(btn => {
-    btn.innerHTML = (next === 'dark') ? ICONS.sun : ICONS.moon;
-  });
-  updateFavicon();
+  if(mode==='winter') document.querySelector('meta[name=theme-color]').content='#d8edff';
+  document.querySelectorAll('.theme-toggle').forEach(b=>b.innerHTML=modeIcon(mode));
 }
-function themeSwitcher(extraClass) {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  return `<button class="theme-toggle ${extraClass || ''}" onclick="toggleTheme()" title="${state && state.lang === 'en' ? 'Toggle theme' : 'Переключить тему'}" aria-label="${state && state.lang === 'en' ? 'Toggle theme' : 'Переключить тему'}">${isDark ? ICONS.sun : ICONS.moon}</button>`;
+function modeIcon(mode){return mode==='winter'?flake:mode==='dark'?ICONS.moon:ICONS.sun}
+const storedTheme=lsGet(THEME_KEY)||'winter';
+applyMode(modes.includes(storedTheme)?storedTheme:'winter');
+function chooseSeason(mode){
+  lsSet(THEME_KEY,mode);
+  applyMode(mode);
+  document.getElementById('seasons')?.close();
+}
+function themeSwitcher(extraClass){
+  const label=state.lang==='en'?'Choose theme':'Выбрать тему';
+  return '<button class="theme-toggle '+(extraClass||'')+'" onclick="toggleTheme()" title="'+label+'" aria-label="'+label+'" aria-haspopup="dialog">'+modeIcon(modeNow())+'</button>';
+}
+function toggleTheme(){
+  const ru=state.lang!=='en';
+  let box=document.getElementById('seasons');
+  if(!box){
+    box=document.createElement('dialog');
+    box.id='seasons';
+    document.body.append(box);
+    box.onclick=e=>{if(e.target===box)box.close()};
+  }
+  box.setAttribute('aria-label',ru?'Оформление':'Appearance');
+  box.innerHTML='<header>'+(ru?'Оформление':'Appearance')+'<button onclick="this.closest(\'dialog\').close()" aria-label="'+(ru?'Закрыть':'Close')+'">×</button></header>'+
+    modes.map((m,i)=>`<button class="season ${m}" aria-pressed="${m===modeNow()}" onclick="chooseSeason('${m}')">${modeIcon(m)}${(ru?['Лето','Ночь','Зима']:['Summer','Night','Winter'])[i]}<span>${m===modeNow()?'✓':''}</span></button>`).join('')+
+    `<label><input type="checkbox" ${document.documentElement.hasAttribute('data-still')?'':'checked'} onchange="document.documentElement.toggleAttribute('data-still',!this.checked);lsSet('snowPause',this.checked?'0':'1')"> ${ru?'Снегопад зимой':'Winter snowfall'}</label>`;
+  box.showModal();
+}
+document.documentElement.toggleAttribute('data-still',lsGet('snowPause')==='1');
+function sampleDeck(ru){
+ const cards=[[28,'Cornell University','Ithaca, NY','Помощь зависит от финансового положения семьи. Запроси её при подаче заявки.','Request need-based aid when applying.','https://finaid.cornell.edu/frequently-asked-questions-about-international-financial-aid'],[20,'KAIST','Daejeon','Стипендия для иностранцев может покрыть восемь семестров обучения.','International scholarships can cover eight semesters of tuition.','https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist'],[25,'Stanford University','Stanford, CA','Иностранным студентам нужно запросить помощь при поступлении.','International applicants must request aid when applying.','https://financialaid.stanford.edu/undergrad/how/international.html'],[201,'Harvard University','Cambridge, MA','При расчёте помощи учитывают жильё, питание и дорогу домой.','The aid budget includes housing, food and travel home.','https://college.harvard.edu/guides/understanding-your-financial-aid-award-international-students']];
+ return `<div class="paperDeck" role="group" aria-label="${ru?'Примеры вузов':'Sample schools'}" onkeydown="if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();turnPage(this,event.key==='ArrowRight'?1:-1)}">
+ <div class="paperPile" onpointerdown="grabPage(event,this)">${cards.map(([id,name,city,desc,en,url],i)=>{
+ const u=UNIVERSITIES.find(x=>x.id===id);
+ return `<article class="prospect" ${i?'inert':''} data-num="${i+1}"><div class="pPhoto">${uniVisual(u,true)}<div class="pTitle"><small>${city}</small><strong>${name}</strong></div></div><div class="pNote"><p>${ru?desc:en}</p><a href="${url}" target="_blank" rel="noopener noreferrer">${ru?'Условия на сайте вуза':'Official aid policy'} ↗</a></div></article>`
+ }).join('')}</div>
+ <div class="pager"><button type="button" aria-label="${ru?'Предыдущий вуз':'Previous school'}" onclick="turnPage(this.closest('.paperDeck'),-1)">←</button><output aria-live="polite">1 / 4</output><button type="button" aria-label="${ru?'Следующий вуз':'Next school'}" onclick="turnPage(this.closest('.paperDeck'),1)">→</button></div></div>`;
+}
+function turnPage(deck,dir){
+ if(deck.busy)return;
+ const pile=deck.firstElementChild, first=pile.firstElementChild;
+ deck.busy=true;
+ const slow=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let moving=dir>0?first:pile.lastElementChild;
+ const from=getComputedStyle(moving).transform;
+ if(dir>0)pile.append(moving);else pile.prepend(moving);
+ const top=pile.firstElementChild;
+ [...pile.children].forEach(e=>e.inert=e!==top);
+ deck.querySelector('output').textContent=top.dataset.num+' / 4';
+ if(!slow){deck.busy=false;return}
+ const out='translateX('+(-dir*62)+'%) rotate('+(-dir*17)+'deg)';
+ const anim=moving.animate(dir>0?[{transform:from,opacity:1},{transform:out,opacity:0}]:[{transform:out,opacity:0},{transform:'none',opacity:1}],{duration:dir>0?280:380,easing:'cubic-bezier(.22,.7,.2,1)'});
+ moving.style.zIndex=8;
+ anim.onfinish=anim.oncancel=()=>{moving.style.zIndex='';deck.busy=false};
+}
+function grabPage(e,pile){
+ if(window.innerWidth<=760)return;
+ if(e.target.closest('a')||e.button!==0)return;
+ const x=e.clientX,y=e.clientY;
+ pile.setPointerCapture(e.pointerId);
+ pile.onpointerup=end=>{
+ const dx=end.clientX-x;
+ if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(end.clientY-y))turnPage(pile.parentElement,dx<0?1:-1);
+ pile.onpointerup=null;
+ };
+}
+function oceanDetails(){
+  return '<div class="depthDust"><div class="waterPrism"></div>'+Array.from({length:94},(_,i)=>
+    '<i style="left:'+((i*61.81)%100)+'%;top:'+((i*i*3.13)%98)+'%;--span:'+(8+i%17)+'s;animation-delay:-'+i%23+'s"></i>').join('')+'</div>';
 }
 
+function skyLayer(){
+ return '<canvas id="tides" aria-hidden="true"></canvas>';
+}
+function startTides(){
+ const c=document.getElementById('tides');if(!c||c.started)return;c.started=true;
+ const g=c.getContext('2d'),tau=Math.PI*2;
+ let w,h,night,t=0,last=0,raf,visible=true;
+ const still=matchMedia('(prefers-reduced-motion: reduce)');
+ const rand=i=>Math.abs(Math.sin(i*340.7+52)*3728)%1;
+ function ellipse(x,y,a,b,color){
+  g.fillStyle=color;g.beginPath();g.ellipse(x,y,a,b,0,0,tau);g.fill();
+ }
+ function glow(x,y,r,col){
+  const grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');ellipse(x,y,r,r,grad)
+ }
+ function paint(){
+  if(!w||!h)return;
+  g.clearRect(0,0,w,h);
+  const mid=h*.57;
+  if(night){
+   for(let i=0;i<85;i++){
+    let x=rand(i)*w,y=(.14+rand(i+182)*.41)*h;
+    g.globalAlpha=.6+.33*Math.sin(i+t*.9);ellipse(x,y,rand(i+4)+.35,rand(i+4)+.35,'#e1f6ff')
+   }
+   const groups=[[[0,18],[29,5],[58,19],[91,14],[102,41],[142,34],[140,4],[91,14]],[[0,4],[28,37],[59,11],[90,42],[120,0]]];
+   groups.forEach((pts,j)=>{
+    let scale=Math.min(1.35,w/390,h/152);
+    let list=pts.map(([x,y])=>[(j?w*.94-120*scale:w*.06)+x*scale,h*(j?.22:.29)+y*scale]);
+    g.globalAlpha=.85;g.strokeStyle='#a1ccffae';g.lineWidth=1;g.beginPath();list.forEach(([x,y])=>g.lineTo(x,y));g.stroke();
+    list.forEach(([x,y],i)=>{glow(x,y,10+Math.sin(t+i)*2,'#90cbffcc');ellipse(x,y,1.9,1.9,'white')})
+   });g.globalAlpha=1;
+  }
+ }
+ function frame(now){
+  if(!c.isConnected||!visible||document.hidden||still.matches||!w)return;
+  if(now-last>32){t+=Math.min(.06,(now-last)/1000);last=now;paint()}
+  raf=requestAnimationFrame(frame)
+ }
+ function size(){
+  cancelAnimationFrame(raf);w=c.clientWidth;h=c.clientHeight;night=modeNow()==='dark';
+  let d=Math.min(devicePixelRatio,2);c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);paint();raf=requestAnimationFrame(frame)
+ }
+ const obs=new IntersectionObserver(es=>{visible=es[0].isIntersecting;size()});obs.observe(c);
+ const resize=new ResizeObserver(size);resize.observe(c);
+ const theme=new MutationObserver(size);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ document.addEventListener('visibilitychange',size);still.addEventListener('change',size);
+ c.dispose=()=>{cancelAnimationFrame(raf);obs.disconnect();resize.disconnect();theme.disconnect();document.removeEventListener('visibilitychange',size);still.removeEventListener('change',size)};
+ size()
+}
+function campus(){
+  const pine=(x,y,h)=>`<g transform="translate(${x} ${y}) scale(${h/100})"><path fill="#376288" d="M0 -100L-17 -57H-11L-26 -29H-17L-34 0H34L17 -29H26L11 -57H17Z"/><path fill="#f3fbff" d="M0 -104L-17 -60L-3 -67L16 -60ZM-9 -55L-26 -32L0 -43L25 -32L10 -55L0 -61ZM-19 -25L-33 -4L0 -17L33 -4L19 -25L0 -34Z"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${Math.sin(i*4)*(5+i*3)}" cy="${-76+i*13}" r="2.1" fill="${i%2?'#ffbb51':'#ff7165'}"/>`).join('')}</g>`;
+  const wing=Array.from({length:15},(_,i)=>`<path fill="${i%3?'#ffe6a1':'#97bedb'}" d="M${13+i*19} 0v-21a5 5 0 0 1 10 0V0Z"/>`).join('');
+  return `<svg class="campus" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><radialGradient id="halo"><stop stop-color="#ffe89a"/><stop offset="1" stop-color="#ffe89a" stop-opacity="0"/></radialGradient></defs>
+<path fill="#b9d1e8" d="M0 151L165 50L230 94L300 65L548 195L789 181L955 75L1020 104L1250 14L1440 134V250H0Z"/><path fill="#f3faff" d="M115 81L165 50L230 94L184 76L170 84L153 70ZM1140 57L1250 14L1344 73L1264 43L1248 55L1220 37Z"/><path fill="#c6def2" d="M0 130Q180 80 500 208T1100 177T1440 90V300H0Z"/>
+  ${Array.from({length:40},(_,i)=>pine(i*38,215+30*Math.sin(i/6),35+i%7*6)).join('')}
+  <path fill="#eef8ff" d="M0 180Q210 140 590 225T1440 175V300H0Z"/>
+  <g transform="translate(1010 236)"><path fill="#6489af" d="M0 0v-85H310V0Z"/><path fill="#41608a" stroke="#fff" stroke-width="7" d="M-6 -83L16 -118H294L316 -83Z"/>
+  <g transform="translate(0 -10)">${wing}</g><g transform="translate(0 -46)">${wing}</g>
+  <path fill="#527298" d="M120 0V-139H190V0Z"/><path fill="#344e79" stroke="#fff" stroke-width="6" d="M110 -136L155 -204L200 -136Z"/>
+  <path stroke="#304d71" stroke-width="3" d="M155 -201v-40"/><path fill="#b84551" d="M156 -240q16 -5 33 3l-7 6 7 6q-18 -7 -33 -2Z"/><path stroke="#adcbe2" stroke-width="3" d="M127 -75V0M183 -75V0M117 -76H193"/><circle cx="155" cy="-107" r="18" fill="#ffefc2"/><path d="M155 -120v13l8 5" stroke="#425882" fill="none" stroke-width="3"/>
+  <path fill="#ffdc8c" d="M137 0v-43a18 18 0 0 1 36 0V0Z"/></g>
+  ${[[0,245,213],[60,250,134],[132,246,89],[992,246,134],[1328,245,164],[1405,245,235]].map(p=>pine(...p)).join('')}
+  <path fill="#fff" d="M0 218Q170 210 430 265T940 250T1440 222V300H0Z"/><circle cx="1011" cy="155" r="2" fill="#fff6bb"/><circle cx="1018" cy="155.47623940150646" r="2" fill="#ffa770"/><circle cx="1025" cy="156.75375496099434" r="2" fill="#ffdb71"/><circle cx="1032" cy="158.42694451481987" r="2" fill="#fff6bb"/><circle cx="1039" cy="159.96458220183587" r="2" fill="#ffa770"/><circle cx="1046" cy="160.8784789208435" r="2" fill="#ffdb71"/><circle cx="1053" cy="160.8784789208435" r="2" fill="#fff6bb"/><circle cx="1060" cy="159.96458220183587" r="2" fill="#ffa770"/><circle cx="1067" cy="158.42694451481987" r="2" fill="#ffdb71"/><circle cx="1074" cy="156.75375496099434" r="2" fill="#fff6bb"/><circle cx="1081" cy="155.47623940150646" r="2" fill="#ffa770"/><circle cx="1088" cy="155" r="2" fill="#ffdb71"/><circle cx="1095" cy="155.47623940150646" r="2" fill="#fff6bb"/><circle cx="1102" cy="156.75375496099434" r="2" fill="#ffa770"/><circle cx="1109" cy="158.42694451481987" r="2" fill="#ffdb71"/><circle cx="1116" cy="159.96458220183584" r="2" fill="#fff6bb"/><circle cx="1123" cy="160.8784789208435" r="2" fill="#ffa770"/><circle cx="1130" cy="160.8784789208435" r="2" fill="#ffdb71"/><circle cx="1137" cy="159.96458220183587" r="2" fill="#fff6bb"/><circle cx="1144" cy="158.42694451481987" r="2" fill="#ffa770"/><circle cx="1151" cy="156.75375496099434" r="2" fill="#ffdb71"/><circle cx="1158" cy="155.47623940150646" r="2" fill="#fff6bb"/><circle cx="1165" cy="155" r="2" fill="#ffa770"/><circle cx="1172" cy="155.47623940150646" r="2" fill="#ffdb71"/><circle cx="1179" cy="156.75375496099434" r="2" fill="#fff6bb"/><circle cx="1186" cy="158.42694451481987" r="2" fill="#ffa770"/><circle cx="1193" cy="159.96458220183587" r="2" fill="#ffdb71"/><circle cx="1200" cy="160.8784789208435" r="2" fill="#fff6bb"/><circle cx="1207" cy="160.8784789208435" r="2" fill="#ffa770"/><circle cx="1214" cy="159.96458220183587" r="2" fill="#ffdb71"/><circle cx="1221" cy="158.42694451481987" r="2" fill="#fff6bb"/><circle cx="1228" cy="156.75375496099434" r="2" fill="#ffa770"/><circle cx="1235" cy="155.47623940150646" r="2" fill="#ffdb71"/><circle cx="1242" cy="155" r="2" fill="#fff6bb"/><circle cx="1249" cy="155.47623940150646" r="2" fill="#ffa770"/><circle cx="1256" cy="156.75375496099434" r="2" fill="#ffdb71"/><circle cx="1263" cy="158.42694451481984" r="2" fill="#fff6bb"/><circle cx="1270" cy="159.96458220183587" r="2" fill="#ffa770"/><circle cx="1277" cy="160.8784789208435" r="2" fill="#ffdb71"/><circle cx="1284" cy="160.8784789208435" r="2" fill="#fff6bb"/><circle cx="1291" cy="159.96458220183587" r="2" fill="#ffa770"/><circle cx="1298" cy="158.42694451481987" r="2" fill="#ffdb71"/><circle cx="1305" cy="156.75375496099434" r="2" fill="#fff6bb"/><circle cx="1312" cy="155.47623940150646" r="2" fill="#ffa770"/><circle cx="1319" cy="155" r="2" fill="#ffdb71"/><g transform="translate(180 233)"><ellipse rx="27" ry="3" fill="#afc7dc" opacity=".55"/><path stroke="#304767" stroke-width="4" d="M0 0V-63M-5 0H5"/><circle cy="-69" r="37" fill="url(#halo)"/><path d="M-7 -78H7L5 -60H-5Z" fill="#ffe49d" stroke="#304767" stroke-width="2"/><path fill="#304767" d="M-11 -78L0 -88L11 -78Z"/><path d="M-10 -81L0 -88L10 -81" fill="none" stroke="white" stroke-width="3"/><path d="M0 -47q-17 -12 -10 3L0 -47q18 -12 10 3Z" fill="#c04445"/></g><g transform="translate(312 246)"><ellipse rx="27" ry="3" fill="#afc7dc" opacity=".55"/><path stroke="#304767" stroke-width="4" d="M0 0V-63M-5 0H5"/><circle cy="-69" r="37" fill="url(#halo)"/><path d="M-7 -78H7L5 -60H-5Z" fill="#ffe49d" stroke="#304767" stroke-width="2"/><path fill="#304767" d="M-11 -78L0 -88L11 -78Z"/><path d="M-10 -81L0 -88L10 -81" fill="none" stroke="white" stroke-width="3"/><path d="M0 -47q-17 -12 -10 3L0 -47q18 -12 10 3Z" fill="#c04445"/></g><g transform="translate(866 233)"><ellipse rx="27" ry="3" fill="#afc7dc" opacity=".55"/><path stroke="#304767" stroke-width="4" d="M0 0V-63M-5 0H5"/><circle cy="-69" r="37" fill="url(#halo)"/><path d="M-7 -78H7L5 -60H-5Z" fill="#ffe49d" stroke="#304767" stroke-width="2"/><path fill="#304767" d="M-11 -78L0 -88L11 -78Z"/><path d="M-10 -81L0 -88L10 -81" fill="none" stroke="white" stroke-width="3"/><path d="M0 -47q-17 -12 -10 3L0 -47q18 -12 10 3Z" fill="#c04445"/></g><g transform="translate(952 246)"><ellipse rx="27" ry="3" fill="#afc7dc" opacity=".55"/><path stroke="#304767" stroke-width="4" d="M0 0V-63M-5 0H5"/><circle cy="-69" r="37" fill="url(#halo)"/><path d="M-7 -78H7L5 -60H-5Z" fill="#ffe49d" stroke="#304767" stroke-width="2"/><path fill="#304767" d="M-11 -78L0 -88L11 -78Z"/><path d="M-10 -81L0 -88L10 -81" fill="none" stroke="white" stroke-width="3"/><path d="M0 -47q-17 -12 -10 3L0 -47q18 -12 10 3Z" fill="#c04445"/></g><g transform="translate(1280 233)"><ellipse rx="27" ry="3" fill="#afc7dc" opacity=".55"/><path stroke="#304767" stroke-width="4" d="M0 0V-63M-5 0H5"/><circle cy="-69" r="37" fill="url(#halo)"/><path d="M-7 -78H7L5 -60H-5Z" fill="#ffe49d" stroke="#304767" stroke-width="2"/><path fill="#304767" d="M-11 -78L0 -88L11 -78Z"/><path d="M-10 -81L0 -88L10 -81" fill="none" stroke="white" stroke-width="3"/><path d="M0 -47q-17 -12 -10 3L0 -47q18 -12 10 3Z" fill="#c04445"/></g><path d="M1150 236Q1050 260 1110 300H1250Q1090 265 1184 236Z" fill="#deebf6"/></svg>`;
+}
+const snow=document.createElement('div');
+snow.id='snowfall';
+snow.setAttribute('aria-hidden','true');
+snow.innerHTML=Array.from({length:90},(_,i)=>`<i style="left:${Math.random()*100}%;width:${2+i%5}px;animation-duration:${9+i%13}s;animation-delay:-${Math.random()*22}s"></i>`).join('');
+document.body.append(snow);
 /* ============================================================
    DATA
    ============================================================ */
@@ -457,11 +585,11 @@ const STRINGS = {
     filter_all: "Все",
     empty_matches: "Нажми на сердце в подборе или смахни карточку вправо. Вуз появится здесь.",
     to_discover: "К подбору",
-    
-    
+
+
     tracker_sub: n => `${n} ${ruPlural(n, 'заявка', 'заявки', 'заявок')} в списке`,
     empty_tracker: "Заявок пока нет. Лайкни вуз в «Подборе», и он появится здесь.",
-    
+
     roadmap_sub: n => `${n} ${ruPlural(n, 'вуз ждёт', 'вуза ждут', 'вузов ждут')} подачи заявки`,
     empty_roadmap: "Активных заявок нет. Лайкни вуз, и здесь появится план.",
     status_not_started: "Не начато", status_in_progress: "В процессе", status_submitted: "Подано", status_decision: "Ответ получен",
@@ -521,8 +649,8 @@ const STRINGS = {
     share_invalid: "Ссылка недействительна или была отозвана", share_open_app: "Открыть Admitly",
     legend_title: "Обозначения",
     legend_reach: "Сложно — твои баллы ниже, чем у большинства поступивших",
-    legend_target: "Реально — твои баллы на уровне поступивших",
-    legend_likely: "Высокий — твои баллы выше, чем у большинства поступивших",
+    legend_target: "В диапазоне — ориентир по баллам с учётом конкурса",
+    legend_likely: "Выше ориентира — сильные баллы без гарантии зачисления",
     your_profile_short: "Твой профиль",
     checklist_title: "Заполненность профиля", checklist_all_done: "Всё заполнено — совпадение и шансы считаются по полным данным.",
     checklist_setting: "Укажи, где хочешь жить: в городе, пригороде или у моря.",
@@ -767,11 +895,11 @@ const STRINGS = {
     filter_all: "All",
     empty_matches: "Tap the heart in Discover or swipe right to save a university here.",
     to_discover: "Go to Discover",
-    
-    
+
+
     tracker_sub: n => `${n} application${n === 1 ? '' : 's'} in your list`,
     empty_tracker: "No applications yet. Like a university on Discover — its application card will show up here automatically.",
-    
+
     roadmap_sub: n => `${n} ${n === 1 ? 'university' : 'universities'} still to submit`,
     empty_roadmap: "Everything's submitted, or you haven't liked any universities yet. Check back later.",
     status_not_started: "Not started", status_in_progress: "In progress", status_submitted: "Submitted", status_decision: "Decision",
@@ -832,7 +960,7 @@ const STRINGS = {
     legend_title: "What the badges mean",
     legend_reach: "Reach — your academic strength is below typical admits, odds are slim",
     legend_target: "Target — roughly matches typical admits, realistic chances",
-    legend_likely: "Likely — your academic strength is above typical admits, admission is likely",
+    legend_likely: "Likely — above the estimated range, not a guarantee",
     your_profile_short: "Your profile",
     checklist_title: "Profile completeness", checklist_all_done: "All set — Match Score and Admission Reality are running on your full profile.",
     checklist_setting: "Add a campus setting preference (Urban/Suburban/Coastal) — it's part of Match Score.",
@@ -1053,9 +1181,6 @@ const MAP_COUNTRY_NAMES = {
 /* Каталог вузов (UNIVERSITIES, UNI_EXTRA, UNI_DESC_RU, UNI_FACTS, UNI_PHOTO_EXTRA, UNI_DATA),
    TOTAL_UNIVERSITIES_COUNT, REAL_CONTINENT_COUNTS и REAL_COUNTRIES_BY_CONTINENT
    живут в unidata.js (генерируется из data/universities.json). Подключается раньше app.js. */
-
-
-
 
 /* ============================================================
    STATE
@@ -1318,8 +1443,6 @@ function apiAuthRegister(email, password, nickname) {
 /* Фото кампусов для 51–200 (Wikimedia Commons). */
 /* Факты о вузах из Wikidata: год основания, число студентов, тип, ссылки на Википедию. */
 
-
-
 /* Ответ бэкенда по вузу использует matchScore/admissionReality — приводим
    к тем же _match/_reality, которыми уже пользуется весь рендеринг ниже,
    чтобы не переписывать buildWhyReasons/renderDiscover/renderMatches и т.д. */
@@ -1370,74 +1493,37 @@ function mainDir(u, p) {
   if (!d) return dirs[0];
   return dirs.slice().sort((a, b) => (d.strengths[b] ?? 0) - (d.strengths[a] ?? 0))[0];
 }
-/* Реальная стоимость в год и честная оценка помощи. */
-/* Стоимость с учётом помощи — БЕЗ выдуманных вероятностей. Раньше у каждого
-   типа помощи был коэффициент «надёжности» (0.8/0.7/0.45/0.3), который
-   смешивал шанс поступления, доступность помощи и её размер, — и «полное
-   покрытие нужды» (включая иностранцев) урезался до 0.15 вопреки
-   собственному каталогу. Теперь три вопроса разделены (зеркало
-   cost_info() в backend/scoring.py — менять синхронно):
-
-   1. ДОСТУПНОСТЬ (eligible): может ли студент этого происхождения вообще
-      претендовать на помощь. gov-помощь — только гражданам страны вуза;
-      need/full для иностранца — только если note вуза не говорит
-      «limited for internationals». merit-стипендии обычно открыты всем.
-   2. ПОКРЫТИЕ (aidMax, оценка): типичный максимум по ТИПУ помощи из
-      каталога — ориентир «по карману ли», а не обещание суммы. Точные
-      размеры зависят от семьи/конкурса — проверяйте на сайте вуза.
-   3. ВЕРДИКТ (verdict): да / только с помощью / нет. */
+// Compare the catalog price before aid. A program is not an award.
 function costInfo(u, p) {
   const d = uniData(u);
-  const tuition = d ? d.tuition : u.cost;
-  const living = d ? d.living : 15000;
-  const total = tuition + living;
-  const aid = d ? d.aid : 'merit';
-  const strength = academicStrength(p);
-  const budget = p.budget || 0;
+  const tuition = d?.tuition ?? Math.max(0,(u.cost || 0) - (d?.living || 0));
+  const living = d?.living ?? Math.max(0,(u.cost || 0) - tuition);
+  const total = tuition + living, budget = Math.max(0,p.budget || 0);
   const domestic = !!p.homeCountry && p.homeCountry === u.country;
-
-  const aidNote = (u.aid && u.aid.note || '').toLowerCase();
-  const noteMentionsIntl = /иностранц|international/.test(aidNote);
-  const noteSaysLimitedIntl = noteMentionsIntl && /limited|almost no|not available|no aid|only rare|нет|не да|не доступ|огранич/.test(aidNote);
-
-  // Типичная оценка максимального покрытия (доля платы за обучение).
-  let coverage = 0;
-  if (aid === 'full' || aid === 'gov') coverage = 1;   // вся подтверждённая нужда / бюджетное место
-  else if (aid === 'need') coverage = 0.4;             // типично 30–50% обучения
-  else if (aid === 'merit') coverage = strength >= 85 ? 0.4 : strength >= 70 ? 0.22 : 0.08;
-  // 'low' / неизвестный тип — помощи почти нет
-
-  let eligible = true;
-  if (!domestic) {
-    if (aid === 'gov') eligible = false;                         // гранты страны вуза — гражданам
-    if ((aid === 'full' || aid === 'need') && noteSaysLimitedIntl) eligible = false;
-  }
-  if (domestic && u.country === 'Russia' && aid === 'gov') coverage = 1; // бюджетное место по ЕГЭ
-
-  const needBased = aid === 'full' || aid === 'need' || aid === 'gov';
-  const aidMax = (!eligible || (needBased && p.needsAid === false)) ? 0 : Math.round(tuition * coverage);
-  const netBest = Math.max(0, total - aidMax);
-  let verdict;
-  if (total <= budget) verdict = 'yes';
-  else if (aidMax > 0 && netBest <= budget) verdict = 'aid';
-  else verdict = 'no';
-  return { domestic, tuition, living, total, aid, aidMax, eligible, intlLimited: !domestic && noteSaysLimitedIntl, netBest, budget, verdict, gap: Math.max(0, netBest - budget), over: Math.max(0, total - budget) };
+  const undergraduate = p.degreeLevel === 'bachelor';
+  const path = undergraduate && ({4:'merit',20:'tuition',25:'need',28:'need',201:'need'})[u.id];
+  const aid = path || d?.aid || 'unknown';
+  const listed = ['full','need','merit','tuition'].includes(aid) || (aid==='gov' && domestic);
+  const review = p.needsAid === true && listed && !(undergraduate && u.id===193);
+  const gap = Math.max(0,total-budget);
+  return {domestic,tuition,living,total,budget,aid,route:review?'review':'unverified',
+    verdict:!gap?'yes':review?'aid':'no',gap,over:gap,netBest:total,aidMax:null,eligible:null};
 }
+
 /* Шанс поступления словами (вместо Reach/Target/Likely без пояснений). */
 function chanceLabel(r) {
-  return isRu() ? ({ Reach: 'Сложно', Target: 'Реально', Likely: 'Высокий' })[r] || '—' : ({ Reach: 'Reach', Target: 'Target', Likely: 'Likely' })[r] || r;
+  return isRu() ? ({ Reach: 'Сложно', Target: 'В диапазоне', Likely: 'Выше ориентира' })[r] || '—' : ({ Reach: 'Reach', Target: 'Target', Likely: 'Likely' })[r] || r;
 }
 /* ---- Новый Match Score ----
-   Направление 35 · стоимость 25 · шансы 15 · исследования 10 · город/климат/размер 15.
+   Направление 31 · стоимость 25 · шансы 13 · исследования 9 · предпочтения 13 · язык 9.
    Если предпочтения по городу/размеру не заданы, их вес делится между направлением и стоимостью. */
 function matchParts(u, p) {
   const s = programStrength(u, p);
   const program = Math.max(0, Math.min(1, (s - 45) / 50));
   const c = costInfo(u, p);
-  let cost;
-  if (c.verdict === 'yes') cost = 1;
-  else if (c.verdict === 'aid') cost = 0.55;
-  else cost = Math.max(0, 0.3 * Math.min(1, c.budget / Math.max(c.netBest, 1)));
+  // A funding route affects ranking slightly, never the gross price or gap.
+  const ratio = c.total ? Math.min(1,c.budget/c.total) : 1;
+  const cost = ratio + (c.route === 'review' ? 0.10*(1-ratio) : 0);
   const r = egeReality(u, p) || admissionReality(u, p);
   const chance = r === 'Likely' ? 1 : (r === 'Target' ? 0.85 : (u.acceptance < 0.1 ? 0.3 : 0.5));
   const research = Math.max(0, 1 - Math.abs((u.research || 3) - p.research) / 4);
@@ -1494,11 +1580,7 @@ function matchParts(u, p) {
   return { program, cost, chance, research, prefs, lang, strength: s, costInfo: c, reality: r };
 }
 function matchWeightsFor(m) {
-  const c = m.costInfo;
-  // Чем меньше бюджет, тем важнее деньги: при бюджете до $15k стоимость весит 40 из 100.
-  const costW = c.budget && c.budget < 15000 ? 40 : (c.budget && c.budget < 30000 ? 32 : 25);
-  const w = { program: 31, cost: costW, chance: 13, research: 9, prefs: 13, lang: 9 };
-  const extra = costW - 25; w.program -= Math.round(extra * 0.6); w.research -= Math.round(extra * 0.4);
+  const w = {program:31, cost:25, chance:13, research:9, prefs:13, lang:9};
   if (m.prefs === null) { w.program += 7; w.cost += 6; w.prefs = 0; }
   return w;
 }
@@ -1508,7 +1590,7 @@ function computeMatch(u, p) {
   const w = matchWeightsFor(m);
   let score = m.program * w.program + m.cost * w.cost + m.chance * w.chance + m.research * w.research + (m.prefs || 0) * w.prefs + m.lang * w.lang;
   // Не по карману даже с помощью — вуз уходит вниз подборки, какой бы сильной ни была программа.
-  if (c.verdict === 'no') score *= 0.5 + 0.3 * Math.min(1, c.budget / Math.max(c.netBest, 1));
+  if (c.gap) score *= 1 - 0.40 * c.gap / c.total;
   // Климат — явное желание: вуз с другим климатом уходит вниз подборки.
   if (p.climate.length && !p.climate.includes(u.climate)) score *= 0.6;
   if (u.id === 193 && p.degreeLevel === 'bachelor') score = Math.min(score, 25); // KAUST — только магистратура/PhD
@@ -1949,26 +2031,45 @@ function uniVisual(u, eager = false) {
 }
 
 // These are catalog-level opportunities, not a promise or a budget estimate.
-const SCHOLARSHIP_AWARDS = {
-  4: 'tuition', 19: 'award', 20: 'tuition', 44: 'award', 45: 'award', 47: 'tuition', 192: 'award',
-  193: 'graduate', 292: 'tuition', 294: 'tuition', 298: 'tuition'
-};
-/* Ключ статуса финансирования — вынесен из grantBadge(), чтобы сводка
-   Liked Universities считала подтверждённые гранты по тем же данным,
-   что и бейдж на карточке (единый источник, без дублирования логики). */
 function grantKeyOf(u) {
-  return SCHOLARSHIP_AWARDS[u.id] || (UNI_DATA[u.id]?.[2] === 'full' ? 'need' : 'unknown');
+  const key = costInfo(u,state.profile).aid;
+  return ['need','full','tuition','merit','gov'].includes(key) ? key : 'unknown';
+}
+function fundingLabel(key) {
+  const labels = {
+    full:['Финансовая помощь вуза','University funding'],
+    need:['Помощь по нуждаемости','Need-based aid'],
+    tuition:['Стипендия на обучение','Tuition scholarship'],
+    merit:['Конкурсная стипендия','Merit scholarship'],
+    gov:['Государственная программа','Government funding']
+  };
+  return L2(labels[key] || ['Условия нужно уточнить','Check funding rules']);
 }
 function grantBadge(u) {
-  const key = grantKeyOf(u);
-  const labels = {
-    need: ['До 100% по финансовой нужде', 'Up to full demonstrated need'],
-    award: ['Полный грант возможен', 'Full scholarship possible'],
-    graduate: ['Полное финансирование магистратуры и PhD', 'Full funding for master’s and PhD'],
-    tuition: ['До 100% платы за обучение', 'Up to full tuition'],
-    unknown: ['Полный грант не подтверждён', 'Full scholarship not confirmed']
+  return `<span class="uni-grant grant-unknown">${ICONS.spark}<span>${fundingLabel(grantKeyOf(u))}</span></span>`;
+}
+function budgetText(c,ru) {
+  if(c.gap) return ru ? `До полной цены не хватает ${fmtMoney(c.gap)} в год. Подтверждённая сумма помощи не указана.` : `Annual gap before aid: ${fmtMoney(c.gap)}. Funding is not yet known.`;
+  return ru ? 'По оценке каталога хватает без помощи. Проверь сборы, страховку и дорогу.' : 'Within budget before aid. Check fees, insurance and travel.';
+}
+const aidPages = {
+  4:'https://admission.usc.edu/prospective-students/how-to-apply/international-students/',
+  20:'https://admission.kaist.ac.kr/intl-undergraduate/support/scholarships/kaist',
+  25:'https://financialaid.stanford.edu/undergrad/how/international.html',
+  28:'https://finaid.cornell.edu/frequently-asked-questions-about-international-financial-aid',
+  201:'https://college.harvard.edu/guides/understanding-your-financial-aid-award-international-students'
+};
+function fundingText(u,c,ru) {
+  const notes={
+    4:['Иностранцы могут участвовать в конкурсе при подаче в срок. Стипендия не покрывает все расходы.','International applicants can compete by applying on time. Awards do not cover all costs.'],
+    20:['Международная стипендия KAIST может покрыть восемь семестров обучения. Отметь её в заявке. После первого курса нужен GPA выше 2,7 из 4,3.','International applicants can request eight semesters of tuition coverage. Maintain a GPA above 2.7/4.3 after the first year.'],
+    25:['Иностранцам важно запросить помощь при поступлении. Сумма зависит от финансов семьи.','International applicants must request aid when applying. Awards depend on family finances.'],
+    28:['Для иностранных абитуриентов запрос помощи влияет на отбор. Cornell покрывает подтверждённую потребность зачисленных студентов, подавших заявку на помощь. Вклад семьи определяет вуз.','International admission is need-aware. Cornell meets demonstrated need for admitted aid applicants. Cornell determines the family contribution.'],
+    201:['При оценке нуждаемости Harvard учитывает в том числе питание, жильё и поездки. Вклад семьи рассчитывается индивидуально.','Harvard considers food, housing and travel when assessing need. Family contributions vary.']
   };
-  return `<span class="uni-grant grant-${key}">${ICONS.spark}<span>${L2(labels[key])}</span></span>`;
+  if(state.profile.degreeLevel==='bachelor' && notes[u.id]) return notes[u.id][ru?0:1];
+  if(c.aid==='gov')return ru?'Проверь требования к гражданству и резидентству, квоты и сроки. Страна проживания не определяет право на помощь.':'Check citizenship, residency, quotas and deadlines. Country alone cannot determine eligibility.';
+  return ru?'Проверь условия именно своей программы. Помощь не вычитается из цены до подтверждения суммы.':'Check the rules for your program. No award is deducted until its amount is known.';
 }
 
 const SKY_BY_CLIMATE = {
@@ -2210,6 +2311,8 @@ function toSATEquivalent(testKey, score) {
 }
 
 function admissionReality(u, p) {
+  const local = egeReality(u,p);
+  if (local) return local;
   // Common Data Set style check: universities publish the middle-50% (25th-75th percentile)
   // GPA/SAT of their ADMITTED class every year. Real counselors sort Reach/Target/Likely by
   // comparing a student's own numbers against that published range — not by inventing a
@@ -2266,6 +2369,7 @@ function admissionReality(u, p) {
    ============================================================ */
 function simulateAdmissionReality(u, hypotheticalGpa, hypotheticalTestKey, hypotheticalScore) {
   const fakeProfile = {
+    major: state.profile.major, majors: state.profile.majors,
     gpa: hypotheticalGpa,
     tests: {
       SAT: { taken: hypotheticalTestKey === 'SAT', score: hypotheticalTestKey === 'SAT' ? hypotheticalScore : 0 },
@@ -2466,7 +2570,7 @@ async function buildDeck() {
   // Теперь бэкенд сам сообщает об этом явно через заголовок (main.py).
   state.deckFallback = res.headers.get('X-Deck-Fallback') === 'true';
   const rows = await res.json();
-  state.deck = rows.map(fromApiUniScored);
+  state.deck = rows.filter(u => !(u.id === 193 && state.profile.degreeLevel === 'bachelor')).map(fromApiUniScored);
   state.deck.sort((a, b) => b._match - a._match);
   state.deck.forEach(u => { state.uniCache[u.id] = u; });
   state.deckError = null;
@@ -3482,12 +3586,12 @@ function painTitleMarkup() {
   return `<span class="lp-pain-title-lead">Nobody prepares you for</span><span class="lp-pain-title-big">how stressful this actually is.</span>`;
 }
 
-function renderLanding() {
+function renderLanding() {document.getElementById('tides')?.dispose?.();
   const L = document.getElementById('landing');
   L.innerHTML = `
     <div class="lp-bg-fx" aria-hidden="true">
-      <div class="lp-bg-fx-day">${heroDayMotesMarkup()}${heroDayMistMarkup()}${heroDayCloudsMarkup()}${heroFishMarkup()}${heroSeaBubblesMarkup()}<span class="sea-glint"></span>${seaFloorMarkup()}</div>
-      <div class="lp-bg-fx-night">${nightSkyMarkup(110, true)}</div>
+      <div class="lp-bg-fx-day">${heroDayMotesMarkup()}${heroDayMistMarkup()}${heroDayCloudsMarkup()}${oceanDetails()}${heroFishMarkup()}${heroSeaBubblesMarkup()}${seaFloorMarkup()}</div>
+      <div class="lp-bg-fx-night">${nightSkyMarkup(110, true)}<div class="earthRim"></div></div>
       <div class="lp-bg-fx-fade"></div>
     </div>
     <header class="hd" id="lp-header">
@@ -3529,7 +3633,7 @@ function renderLanding() {
       </div>
     </header>
 
-    <section class="lp-hero">
+    <section class="lp-hero">${campus()}${skyLayer()}
       <div class="lp-container lp-hero-grid">
         <h1 class="lp-hero-title lp-enter lp-enter-1">${heroTitleMarkup()}</h1>
         <p class="lp-hero-quote lp-enter lp-enter-2">${t('hero_quote')}</p>
@@ -3645,10 +3749,10 @@ function renderLanding() {
       <div class="lp-feature-stage-outer" id="lpFeatureStageOuter">
         <div class="lp-feature-stage">
           ${landingFeatureCards().map((f, i) => `
-            <div class="lp-feature-card" data-i="${i}">
+            <div class="stepFrame"><div class="lp-feature-card" data-i="${i}"><svg class="firTrim" aria-hidden="true" viewBox="0 0 200 56"><path d="M6 0Q95 43 198 0" fill="none" stroke="#437364" stroke-width="1.2"/><path d="M10 3v6" stroke="#39615b"/><circle cx="10" cy="10" r="3.1" fill="#c43e49" style="animation-delay:-0s"/><path d="M26 8.071186023145735v6" stroke="#39615b"/><circle cx="26" cy="15.071186023145735" r="3.1" fill="#ffa33d" style="animation-delay:-0.34s"/><path d="M42 12.731534714200755v6" stroke="#39615b"/><circle cx="42" cy="19.731534714200755" r="3.1" fill="#397962" style="animation-delay:-0.68s"/><path d="M58 16.603492338376647v6" stroke="#39615b"/><circle cx="58" cy="23.603492338376647" r="3.1" fill="#c43e49" style="animation-delay:-1.02s"/><path d="M74 19.37337591638133v6" stroke="#39615b"/><circle cx="74" cy="26.37337591638133" r="3.1" fill="#ffa33d" style="animation-delay:-1.36s"/><path d="M90 20.816785953856787v6" stroke="#39615b"/><circle cx="90" cy="27.816785953856787" r="3.1" fill="#397962" style="animation-delay:-1.7000000000000002s"/><path d="M106 20.81678595385679v6" stroke="#39615b"/><circle cx="106" cy="27.81678595385679" r="3.1" fill="#c43e49" style="animation-delay:-2.04s"/><path d="M122 19.37337591638133v6" stroke="#39615b"/><circle cx="122" cy="26.37337591638133" r="3.1" fill="#ffa33d" style="animation-delay:-2.3800000000000003s"/><path d="M138 16.60349233837665v6" stroke="#39615b"/><circle cx="138" cy="23.60349233837665" r="3.1" fill="#397962" style="animation-delay:-2.72s"/><path d="M154 12.731534714200754v6" stroke="#39615b"/><circle cx="154" cy="19.731534714200755" r="3.1" fill="#c43e49" style="animation-delay:-3.06s"/><path d="M170 8.071186023145742v6" stroke="#39615b"/><circle cx="170" cy="15.071186023145742" r="3.1" fill="#ffa33d" style="animation-delay:-3.4000000000000004s"/><path d="M186 3.000000000000002v6" stroke="#39615b"/><circle cx="186" cy="10.000000000000002" r="3.1" fill="#397962" style="animation-delay:-3.74s"/><path d="M177 12v23" stroke="#bd8947"/><path fill="#d39a43" d="M177 29l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/></svg>
               <div class="lp-feature-mock">${f.mock}</div>
-              <div class="lp-feature-text"><span class="lp-feature-step"><i>${String(i + 1).padStart(2, '0')}</i><b>${f.step}</b></span><h3>${f.title}</h3><p>${f.body}</p></div>
-            </div>`).join('')} 
+              <div class="lp-feature-text"><span class="lp-feature-step"><i>${String(i + 1).padStart(2, '0')}</i><b>${f.step}</b></span><h3>${f.title}</h3><p class="stepLong">${f.body}</p><p class="stepShort">${f.short}</p></div>
+            </div></div>`).join('')}
         </div>
       </div>
     </section>
@@ -3723,7 +3827,7 @@ function renderLanding() {
   initCmpAnimation();
   initLpAnimText();
   initLpDayArcScroll();
-  initSeaFloorSync();
+  initSeaFloorSync();startTides();
   initLpCountUp();
   lpHeaderSync();
   initLpMobileCtaBar();
@@ -3844,35 +3948,12 @@ function landingFeatureCards() {
     </div>`;
 
   /* ---------- 01 · Свайп: карточка Cornell с настоящими цифрами ---------- */
-  const swipe = `
-    <div style="display:flex;justify-content:center;">
-      <div class="lp-swipe-card" style="width:270px;">
-        <div class="lp-swipe-photo">${uniVisual(UNIVERSITIES.find(x => x.id === 28) || { id: 28, setting: 'Suburban', climate: 'Cold' })}<span class="tag">🇺🇸 USA</span></div>
-        <h4 class="lp-swipe-name">Cornell University</h4>
-        <p class="lp-swipe-loc">Ithaca, NY · Ivy League · ${ru ? 'частный' : 'private'}</p>
-        <div class="lp-swipe-stats">
-          <div class="lp-swipe-stat"><span class="v num">9%</span><span class="l">${ru ? 'приём' : 'acceptance'}</span></div>
-          <div class="lp-swipe-stat"><span class="v num">1500–1570</span><span class="l">SAT</span></div>
-          <div class="lp-swipe-stat"><span class="v num">3.7–4.0</span><span class="l">GPA</span></div>
-          <div class="lp-swipe-stat"><span class="v num">$93K</span><span class="l">${ru ? 'в год' : 'per year'}</span></div>
-        </div>
-        <div class="lp-swipe-scores">
-          <div class="lp-swipe-score match"><span class="n num">87%</span><span class="l">${t('hero_card_match')}</span></div>
-          <div class="lp-swipe-score reality"><span class="n num">${chanceLabel('Target')}</span><span class="l">${t('hero_card_reality')}</span></div>
-        </div>
-        <div class="lp-swipe-actions">
-          <span class="dislike" aria-hidden="true">${ICONS.x}</span>
-          <span class="like" aria-hidden="true">${ICONS.heart}</span>
-        </div>
-      </div>
-    </div>`;
-
-  /* ---------- 03 · Понравившиеся: список из 5 вузов ---------- */
+  const swipe = sampleDeck(ru);
   const matchesList = `
     <div>
       <div class="lp-matches-head">${ru ? 'Понравившиеся · 12 вузов' : 'Matches · 12 schools'}</div>
       ${[
-      { name: 'Cornell University', loc: 'Ithaca, NY', v: 87, badge: 'Target', setting: 'Suburban', climate: 'Cold', id: 28 },
+      { name: 'Cornell University', loc: 'Ithaca, NY', v: 87, badge: 'Reach', setting: 'Suburban', climate: 'Cold', id: 28 },
       { name: 'UC Berkeley', loc: 'Berkeley, CA', v: 81, badge: 'Reach', setting: 'Urban', climate: 'Moderate', id: 26 },
       { name: 'University of Michigan', loc: 'Ann Arbor, MI', v: 79, badge: 'Target', setting: 'Suburban', climate: 'Cold', id: 7 },
       { name: 'UT Austin', loc: 'Austin, TX', v: 77, badge: 'Likely', setting: 'Urban', climate: 'Hot', id: 37 },
@@ -3889,14 +3970,25 @@ function landingFeatureCards() {
   /* Порядок карточек = реальный сценарий пользователя:
      01 свайпаешь вузы → 02 профиль строится сам по лайкам → 03 лайкнутое
      собирается в список → 04 по каждому вузу — заявка с чек-листом. */
+  const brief = ru ? [
+    'Стрелками переключай вузы и сравнивай, как и когда запросить помощь.',
+    'По лайкам Admitly определяет, что тебе важно. Предпочтения можно изменить в фильтрах.',
+    'Понравившиеся вузы собраны в одном списке. Сверху те, что ближе к твоим предпочтениям.',
+    'Отмечай готовые документы и следи за сроками. Даты уточняй на сайте вуза.'
+  ] : [
+    'Use the arrows to compare how and when to apply for aid at each school.',
+    'Likes shape your profile. Adjust your preferences in the filters at any time.',
+    'Your saved schools are ranked by how well they match your preferences.',
+    'Check off documents and track deadlines. Confirm dates on the school website.'
+  ];
   const steps = ru
     ? ['Свайп', 'Профиль', 'Список', 'Заявки']
     : ['Swipe', 'Profile', 'Shortlist', 'Applications'];
   return [
-    { mock: swipe, step: steps[0], title: t('how3_title'), body: t('how3_body') },
-    { mock: dna, step: steps[1], title: t('how2_title'), body: t('how2_body') },
-    { mock: matchesList, step: steps[2], title: t('how4_title'), body: t('how4_body') },
-    { mock: tracker, step: steps[3], title: t('how1_title'), body: t('how1_body') },
+    { mock: swipe, step: steps[0], short: brief[0], title: ru?'Сравни условия помощи':'Compare financial aid', body: ru?'Листай вузы стрелками или свайпом. Посмотри, кто может получить помощь и когда её запросить.':'Swipe or use the arrows. Check eligibility and application timing on the university website.' },
+    { mock: dna, step: steps[1], short: brief[1], title: t('how2_title'), body: t('how2_body') },
+    { mock: matchesList, step: steps[2], short: brief[2], title: t('how4_title'), body: t('how4_body') },
+    { mock: tracker, step: steps[3], short: brief[3], title: t('how1_title'), body: t('how1_body') },
   ];
 }
 
@@ -3941,7 +4033,7 @@ function initLpFeatureStack() {
   // — иначе после resize 1280→390 карточки остаются absolute/-50%/-перекрытыми
   // и карусель «не заводится» поверх мёртвых координат.
   if (stageEl) ['position', 'top', 'left', 'width'].forEach(p => stageEl.style.removeProperty(p));
-  cards.forEach(c => ['transform', 'filter', 'opacity', 'visibility', 'z-index'].forEach(p => c.style.removeProperty(p)));
+  cards.forEach(c=>c.inert=false);cards.forEach(c => ['transform', 'filter', 'opacity', 'visibility', 'z-index'].forEach(p => c.style.removeProperty(p)));
 
   // МОБИЛЬНАЯ АРХИТЕКТУРА (≤760px): никакой JS-пиннинг и 560vh «листа» —
   // вместо этого нативная горизонтальная карусель (scroll-snap в CSS) +
@@ -4003,18 +4095,18 @@ function initLpFeatureStack() {
       // Карточка въезжает снизу из-за края стейджа (overflow:hidden его обрезает)
       // и всегда непрозрачна — раньше она проявлялась через opacity, и текст
       // двух карточек смешивался посередине перехода.
-      const offsetBelowPct = (1 - entrance) * 130;
-      let covered = 0;
-      if (i < cards.length - 1) {
-        const segStart = i * segLen;
-        covered = clamp((overall - segStart) / segLen, 0, 1);
-      }
-      const scale = 1 - covered * 0.05;
-      const dim = 1 - covered * 0.3;
-      card.style.transform = `translateX(-50%) translateY(calc(-50% + ${offsetBelowPct}%)) scale(${scale})`;
-      card.style.filter = `brightness(${dim})`;
-      card.style.opacity = 1;
-      card.style.visibility = (i > 0 && entrance <= 0) ? 'hidden' : 'visible';
+
+      const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ease=x=>x*x*(3-2*x);
+      const incoming=i?ease(clamp((entrance-.28)/.68,0,1)):1;
+      const outgoing=i===cards.length-1?0:ease(clamp((overall-i*segLen)/segLen/.72,0,1));
+      const active=(i===0||entrance>=.5)&&(i===cards.length-1||overall<(i+.5)*segLen);
+      card.inert=!active;
+      const distance=still?0:(1-incoming)*64-outgoing*30;
+      const opacity=still?Number(active):incoming*(1-outgoing);
+      card.style.transform='translate(-50%,calc(-50% + '+distance+'px))';
+      card.style.opacity=opacity;
+      card.style.visibility=opacity<.001?'hidden':'visible';
       card.style.zIndex = i + 1;
     });
   }
@@ -4037,91 +4129,57 @@ function bindLpFeatureResizeOnce() {
   });
 }
 
-/* ============================================================
-   МОБИЛЬНАЯ КАРУСЕЛЬ ФИЧ (см. ветку в initLpFeatureStack выше).
-   CSS (mobile-блок в конце styles.css) превращает .lp-feature-stage в
-   горизонтальный scroll-snap контейнер; здесь остаётся только:
-   — точки-индикаторы (реальные <button>, не декоративные «кружки»);
-   — подсветка активной точки при прокрутке (пассивный scroll-listener
-     на самом стейдже, не на window).
-   Клик по точке скроллит к карточке (scrollIntoView с inline:center).
-   При каждом re-render (смена языка/темы) старые точки удаляются вместе
-   с DOM стейджа, а старый scroll-listener снимается через
-   lpFeatureCarouselCleanup — накопления не происходит. */
-let lpFeatureCarouselCleanup = null;
-function initLpFeatureCarousel(outer, stageEl, cards) {
-  if (lpFeatureCarouselCleanup) { lpFeatureCarouselCleanup(); lpFeatureCarouselCleanup = null; }
-  if (!outer || !stageEl || !cards.length) return;
-  let dots = outer.querySelector('.lp-feature-dots');
-  if (dots) dots.remove();
-  dots = document.createElement('div');
-  dots.className = 'lp-feature-dots';
-  cards.forEach((card, i) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'lp-feature-dot';
-    b.setAttribute('aria-label', (state.lang === 'en' ? 'Feature ' : 'Возможность ') + (i + 1) + ' / ' + cards.length);
-    b.addEventListener('click', () => {
-      card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-    });
-    dots.appendChild(b);
-  });
-  outer.appendChild(dots);
-  const update = () => {
-    const sr = stageEl.getBoundingClientRect();
-    const first = cards[0].getBoundingClientRect();
-    const step = cards.length > 1 ? cards[1].getBoundingClientRect().left - first.left : 0;
-    const x = first.left - sr.left;
-    const idx = step > 1 ? Math.max(0, Math.min(cards.length - 1, Math.round(-x / step))) : 0;
-    dots.querySelectorAll('.lp-feature-dot').forEach((d, i) => {
-      d.classList.toggle('is-active', i === idx);
-    });
-  };
-  stageEl.addEventListener('scroll', update, { passive: true });
 
-  // МАСШТАБИРОВАНИЕ МОКА ПОД ВЫСОТУ КАРТОЧКИ: моки спроектированы под
-  // десктоп и по своей высоте на телефоне в карточку не влезают. Карточка
-  // теперь flex-колонка (см. mobile-блок CSS), мок получает flex:1 +
-  // overflow:hidden, а его содержимое ужимается transform-ом до доступной
-  // высоты через --mock-fit (всегда <= 1). Layout-высота от transform не
-  // зависит, поэтому offsetHeight всегда «натуральный» и повторные вызовы
-  // идемпотентны. Пересчёт — на resize и после загрузки шрифтов.
-  const fitMocks = () => {
-    const scs = getComputedStyle(stageEl);
-    const stageH = stageEl.getBoundingClientRect().height
-      - parseFloat(scs.paddingTop) - parseFloat(scs.paddingBottom);
-    cards.forEach(card => {
-      const head = card.querySelector('.lp-feature-text');
-      const mock = card.querySelector('.lp-feature-mock');
-      const inner = mock && mock.firstElementChild;
-      if (!inner) return;
-      const cs = getComputedStyle(card);
-      const mcs = getComputedStyle(mock);
-      const headH = head ? head.getBoundingClientRect().height : 0;
-      const avail = stageH
-        - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
-        - headH - 12 /* gap колонки */
-        - parseFloat(mcs.paddingTop) - parseFloat(mcs.paddingBottom);
-      if (avail <= 0) return;
-      const fit = Math.min(1, avail / inner.offsetHeight);
-      mock.style.setProperty('--mock-fit', String(Math.round(fit * 100) / 100));
+let lpFeatureCarouselCleanup = null;
+function initLpFeatureCarousel(outer, stage, cards) {
+  lpFeatureCarouselCleanup?.();
+  const nav = document.createElement('div');
+  nav.className = 'stepRail';
+  nav.setAttribute('role','group');
+  nav.setAttribute('aria-label',t('how_title'));
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let frame = 0, current = -1;
+  const buttons = cards.map((card,i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = card.querySelector('.lp-feature-step b').textContent;
+    card.id = 'landingStep' + i;
+    button.setAttribute('aria-controls',card.id);
+    button.addEventListener('click', () => {
+      stage.scrollTo({left:i*stage.clientWidth,behavior:motion.matches?'instant':'smooth'});
     });
-  };
-  const onResize = () => requestAnimationFrame(fitMocks);
-  window.addEventListener('resize', onResize);
-  fitMocks();
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(fitMocks).catch(() => {});
+    nav.append(button);
+    return button;
+  });
+  outer.prepend(nav);
+  function paint() {
+    frame = 0;
+    const pos = Math.max(0, Math.min(cards.length-1,stage.scrollLeft / (stage.clientWidth || 1)));
+    const nearest = Math.round(pos);
+    cards.forEach((card,i) => {
+      const delta = Math.min(1,Math.max(0,pos-i));
+      // Leave the native snap boxes stationary. Only their contents recede.
+      card.style.setProperty('--recede',motion.matches?0:delta);
+      if (current !== nearest) {
+        card.inert = i !== nearest;
+        buttons[i].setAttribute('aria-pressed',String(i===nearest));
+      }
+    });
+    current = nearest;
   }
+  const queue = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  stage.addEventListener('scroll',queue,{passive:true});
+  window.addEventListener('resize',queue);
+  motion.addEventListener('change',queue);
+  paint();
   lpFeatureCarouselCleanup = () => {
-    stageEl.removeEventListener('scroll', update);
-    window.removeEventListener('resize', onResize);
-    cards.forEach(card => {
-      const m = card.querySelector('.lp-feature-mock');
-      if (m) m.style.removeProperty('--mock-fit');
-    });
+    cancelAnimationFrame(frame);
+    stage.removeEventListener('scroll',queue);
+    window.removeEventListener('resize',queue);
+    motion.removeEventListener('change',queue);
+    nav.remove();
+    cards.forEach(c=>{c.inert=false;c.style.removeProperty('--recede');});
   };
-  update();
 }
 
 /* ============================================================
@@ -4291,13 +4349,14 @@ function initLpDayArcScroll() {
   }
 
   function applyFrame() {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    if (isDark) return; // в тёмной теме этот слой скрыт целиком (display:none), считать нечего
     const dawnEl = document.getElementById('lpDawn');
     const endY = dawnEl ? (dawnEl.offsetTop + dawnEl.offsetHeight) : document.documentElement.scrollHeight;
     const span = Math.max(endY - window.innerHeight, 1);
     const p = clamp(lpDaySmoothScrollY / span, 0, 1);
-    bgDay.style.setProperty('--p', p.toFixed(3));
+    const level = p.toFixed(3);
+    if (bgDay.style.getPropertyValue('--p') === level) return;
+    bgDay.style.setProperty('--p',level);
+    bgDay.parentElement.style.setProperty('--depth',level);
 
     const seg = p < 0.5 ? [SKY_DAWN, SKY_NOON, p / 0.5] : [SKY_NOON, SKY_SEA, (p - 0.5) / 0.5];
     const [from, to, k] = seg;
@@ -4384,6 +4443,20 @@ function initLpMarqueeScroll() {
   lpMarqueeScrollHandler = update;
   window.addEventListener('scroll', update, { passive: true });
   update();
+}
+
+
+function stepLandscape(){
+  const pines = [[8,81,.78],[24,80,.51],[40,84,.95],[57,82,.48],[215,79,.45],[235,80,.7],[253,81,.51],[271,86,.95],[294,86,1.22],[317,89,.85]];
+  return '<svg class="stepLandscape" viewBox="0 0 330 96" aria-hidden="true" focusable="false">'+
+    '<circle class="obSun" cx="100" cy="39" r="18"/><path class="obMoon" fill="#feebbf" d="M106 13a18 18 0 1 0 13 27 16 16 0 0 1-13-27"/>'+
+    '<path fill="var(--ridge)" d="M0 66 64 36 83 48 137 20 165 44 188 33 220 54 275 28 330 61V91H0Z"/>'+
+    '<path fill="var(--cap)" d="m104 37 33-17 19 16-18-6-4 5-6-4zm149 1 22-10 23 14-22-6-4 4-6-5Z"/>'+
+    '<path fill="var(--hill)" d="M0 53Q80 49 139 71Q225 40 330 58V93H0Z"/>'+
+    '<path fill="var(--bank)" d="M0 71 Q77 61 167 78T330 66V96H0Z"/>'+
+    pines.map(([x,y,k])=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path fill="var(--pine)" d="M-1 0v-6h-13l9-13h-6l8-12h-4l7-15 7 15H3l8 12H5l9 13H1v6Z"/><path fill="var(--cap)" d="M0-46 6-33 0-36 -6-33ZM-9-20l6-10 3 2 3-2 6 10-9-4Z"/></g>').join('')+
+    '<g class="obFlurry" fill="currentColor">'+Array.from({length:34},(_,i)=>'<circle cx="'+((i*73+11)%330)+'" cy="'+(5+(i*i*11+i*7)%72)+'" r="'+(.75+i%3*.45)+'"/>').join('')+'</g>'+
+    '<path class="obRiver" d="M130 67q68 2 17 10t10 16h37q-64-10-28-14t-36-12" fill="var(--river)"/></svg>';
 }
 
 function renderOnboarding() {
@@ -4602,6 +4675,7 @@ function renderOnboarding() {
             <div class="ob-step-label">${title}</div>
           </div>`).join('')}
       </div>
+      ${stepLandscape()}
       <div class="ob-brand-facts">${renderObSideFacts()}</div>
     </aside>`;
 
@@ -4615,7 +4689,7 @@ function renderOnboarding() {
               <button class="ob-mobile-home" onclick="backToLanding()">${ICONS.back} ${state.profileBeforeEdit ? (isRu() ? 'Отмена' : 'Cancel') : (isRu() ? 'Главная' : 'Home')}</button>
               ${langSwitcher()}
             </div>
-            <div class="ob-progress">${OB_STEPS.map((_, i) => `<i class="${i <= s ? 'done' : ''}"></i>`).join('')}</div>
+            ${stepLandscape()}<div class="ob-progress">${OB_STEPS.map((_, i) => `<i class="${i <= s ? 'done' : ''}"></i>`).join('')}</div>
           </div>
           <div class="${isStepChange ? 'ob-step' : ''}">${inner}</div>
         </div>
@@ -5161,13 +5235,16 @@ function setMajor(value) {
   } else {
     arr.push(value);
   }
-  pickPop(`[onclick="setMajor('${value}')"]`);
   // major — первая выбранная специальность, "основная" (обратная совместимость
   // со старыми клиентами и часть осей DNA). Полный набор теперь уходит
   // в users.majors на бэке.
   state.profile.major = arr[0];
   restoreScrollAround(renderOnboarding);
-  document.querySelector(`[onclick="setMajor('${value}')"]`)?.focus({preventScroll:true});
+  const chosen = document.querySelector(`[onclick="setMajor('${value}')"]`);
+  chosen?.focus({preventScroll:true});
+  if(chosen && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    chosen.querySelector(".study-check")?.animate([{opacity:.35,transform:"scale(.72)"},{opacity:1,transform:"scale(1)"}],{duration:190,easing:"ease-out"});
+  }
 }
 function setDegreeLevel(value) {
   state.profile.degreeLevel = value;
@@ -5178,7 +5255,12 @@ function setMajorCategory(key) {
   state.obMajorCategory = key;
   restoreScrollAround(renderOnboarding);
   document.querySelector(`[onclick="setMajorCategory('${key}')"]`)?.focus({preventScroll:true});
-  pickPop(`[onclick="setMajorCategory('${key}')"]`);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    document.querySelectorAll('#major-options .major-card').forEach((el,i)=>{
+      el.animate([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],
+        {duration:230,delay:Math.min(5,Math.floor(i/2))*24,easing:'cubic-bezier(.2,.7,.25,1)',fill:'backwards'});
+    });
+  }
 }
 function toggleTestTaken(key, checked) {
   state.profile.tests[key].taken = checked;
@@ -5424,11 +5506,7 @@ function closeSettings() {
   if (el) el.remove();
 }
 function settingsTab(tab) { Object.assign(settingsState, { tab, editNick: false, pw: false, msg: '', err: '' }); renderSettings(); }
-function setThemeMode(mode) {
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  if ((mode === 'dark') !== isDark) toggleTheme();
-  renderSettings();
-}
+function setThemeMode(mode){chooseSeason(mode);renderSettings()}
 function settingsSetLang(l) { setLang(l); setTimeout(() => { if (settingsState.open) renderSettings(); }, 450); }
 async function saveNickname() {
   const v = (document.getElementById('st-nick') || {}).value || '';
@@ -5469,8 +5547,8 @@ function settingsGeneralHtml() {
   return `<h2 class="st-h">${ru ? 'Общие' : 'General'}</h2>
     <p class="st-sub">${ru ? 'Как выглядит Admitly и на каком языке говорит.' : 'How Admitly looks and which language it uses.'}</p>
     <div class="st-card">
-      <div class="st-row"><div><b>${ru ? 'Оформление' : 'Appearance'}</b><small>${ru ? 'Светлая или тёмная тема на этом устройстве' : 'Light or dark theme on this device'}</small></div>
-        <div class="st-seg"><button class="${!dark ? 'on' : ''}" onclick="setThemeMode('light')">${ICONS.sun}${ru ? 'Светлая' : 'Light'}</button><button class="${dark ? 'on' : ''}" onclick="setThemeMode('dark')">${ICONS.moon}${ru ? 'Тёмная' : 'Dark'}</button></div></div>
+      <div class="st-row"><div><b>${ru ? 'Оформление' : 'Appearance'}</b><small>${ru ? 'Лето, ночь или зима' : 'Summer, night or winter'}</small></div>
+        <div class="st-seg">${themeSwitcher()}</div></div>
       <div class="st-row"><div><b>${ru ? 'Язык интерфейса' : 'Interface language'}</b><small>${ru ? 'Меню, кнопки, названия вузов и городов' : 'Menus, buttons, university and city names'}</small></div>
         <div class="st-seg"><button class="${ru ? 'on' : ''}" onclick="settingsSetLang('ru')">Русский</button><button class="${!ru ? 'on' : ''}" onclick="settingsSetLang('en')">English</button></div></div>
     </div>`;
@@ -6183,7 +6261,7 @@ function renderDiscover() {
             <div class="hero-stat"><div class="v">${u._match}%</div><div class="l">${state.lang === 'ru' ? 'Совпадение' : 'Match'}</div></div>
             <div class="hero-stat"><div class="v">${chanceLabel(u._reality)}</div><div class="l">${state.lang === 'ru' ? 'Шанс' : 'Chance'}</div></div>
             <div class="hero-stat"><div class="v">${Math.max(1, Math.round(u.acceptance * 100))}%</div><div class="l">${state.lang === 'ru' ? 'Приём' : 'Admit rate'}</div></div>
-            <div class="hero-stat"><div class="v">${costInfo(u, state.profile).total ? fmtMoney(costInfo(u, state.profile).total) : (state.lang === 'ru' ? 'Бесплатно' : 'Free')}</div><div class="l">${state.lang === 'ru' ? 'В год с\u00A0жильём' : 'Per year, all-in'}</div></div>
+            <div class="hero-stat"><div class="v">${costInfo(u, state.profile).total ? fmtMoney(costInfo(u, state.profile).total) : (state.lang === 'ru' ? 'Бесплатно' : 'Free')}</div><div class="l">${state.lang === 'ru' ? 'В год с\u00A0жильём' : 'Annual estimate'}</div></div>
           </div>
         </div>
       </div>`;
@@ -7183,8 +7261,8 @@ function likedRailHtml() {
     </div>
     <div class="rail-card">
       <h4 class="rail-title">${ru ? 'Финансирование' : 'Funding checks'}</h4>
-      <div class="rl-fund"><span class="rl-fund-dot is-ok"></span><span>${ru ? 'Полное подтверждено' : 'Full ride confirmed'}</span><b>${verified}</b></div>
-      <div class="rl-fund"><span class="rl-fund-dot is-no"></span><span>${ru ? 'Не подтверждено' : 'Not confirmed'}</span><b>${n - verified}</b></div>
+      <div class="rl-fund"><span class="rl-fund-dot is-ok"></span><span>${ru ? 'Есть программа помощи' : 'Aid option listed'}</span><b>${verified}</b></div>
+      <div class="rl-fund"><span class="rl-fund-dot is-no"></span><span>${ru ? 'Уточнить условия' : 'Check conditions'}</span><b>${n - verified}</b></div>
       <p class="rail-note">${ru ? 'По данным каталога Admitly. Суммы и условия уточняй на сайте вуза.' : 'Based on the Admitly catalog. Confirm amounts on the university site.'}</p>
     </div>`;
 }
@@ -7311,16 +7389,16 @@ function renderUniversityDetail() {
   const money = v => v ? fmtMoney(v) : (ru ? 'бесплатно' : 'free');
   const verdictText = {
     yes: ru ? 'Укладывается в бюджет' : 'Fits your budget',
-    aid: ru ? (c.aid === 'full' ? 'Уложится, если одобрят помощь' : 'Уложится только со стипендией') : (c.aid === 'full' ? 'Fits if aid is approved' : 'Fits only with a scholarship'),
+    aid: ru ? 'Нужна помощь. Проверь условия' : 'Funding gap — check aid options',
     no: ru ? `Не хватает ~${fmtMoney(c.gap)} в год` : `~${fmtMoney(c.gap)}/yr short`
   }[c.verdict];
 
   const keyStrip = `
     <dl class="ud-facts">
       <div><dt>${ru ? 'Совпадение' : 'Match'}</dt><dd>${u._match}%</dd><small>${ru ? 'с твоим профилем' : 'with your profile'}</small></div>
-      <div class="k-${u._reality}"><dt>${ru ? 'Шанс поступить' : 'Admission chance'}</dt><dd>${chanceLabel(u._reality)}</dd><small>${ru ? 'принимают' : 'admit rate'} ${Math.max(1, Math.round(u.acceptance * 100))}%</small></div>
+      <div class="k-${u._reality}"><dt>${ru ? 'Сложность поступления' : 'Admission category'}</dt><dd>${chanceLabel(u._reality)}</dd><small>${ru ? 'принимают' : 'admit rate'} ${Math.max(1, Math.round(u.acceptance * 100))}%</small></div>
       <div><dt>${dirLabel(dir)}</dt><dd>${m.strength}<span> ${ru ? 'из' : '/'} 100</span></dd><small>${ru ? 'сила направления' : 'program strength'}</small></div>
-      <div class="v-${c.verdict}"><dt>${ru ? 'В год с\u00A0жильём' : 'Per year, all-in'}</dt><dd>${money(c.total)}</dd><small>${verdictText}</small></div>
+      <div class="v-${c.verdict}"><dt>${ru ? 'В год с\u00A0жильём' : 'Annual estimate'}</dt><dd>${money(c.total)}</dd><small>${verdictText}</small></div>
     </dl>`;
 
   let tabContent = '';
@@ -7360,46 +7438,32 @@ function renderUniversityDetail() {
       ${admissionSimulatorHtml(u)}
       <div id="partner-slot-test_prep"></div>`;
   } else if (state.activeTab === 'cost') {
-    const aidName = {
-      full: ru ? 'Покрывает подтверждённую нужду' : 'Meets demonstrated need',
-      need: ru ? 'Частичная помощь по нужде' : 'Partial need-based aid',
-      merit: ru ? 'Стипендии за успехи' : 'Merit scholarships',
-      gov: ru ? 'Государственные стипендии' : 'Government scholarships',
-      low: ru ? 'Почти нет помощи, но обучение недорогое' : 'Little aid, but low tuition'
-    }[c.aid];
-    const aidExplain = {
-      full: ru ? `Вуз считает, сколько может платить семья, и доплачивает остальное. Если семья может ${fmtMoney(p.budget)} в год, примерно столько и придётся платить. Для иностранцев заявка на помощь часто немного снижает шансы поступить.` : `The school works out what your family can pay and covers the rest. If that's ${fmtMoney(p.budget)}/yr, that's roughly what you'd pay. For internationals, applying for aid can lower admission odds (need-aware).`,
-      need: ru ? `Помощь возможна, но не гарантирована: обычно снижает плату за обучение на 15–40%. В лучшем случае — около ${fmtMoney(c.netBest)} в год.` : `Aid is possible but not guaranteed: usually 15–40% off tuition. Best case — about ${fmtMoney(c.netBest)}/yr.`,
-      merit: ru ? `Стипендии дают за оценки и тесты, обычно 10–30% от обучения. С твоим профилем реалистично — до ${fmtMoney(c.aidMax)} в год, итого от ${fmtMoney(c.netBest)}.` : `Awards are based on grades and tests, typically 10–30% of tuition. With your profile — up to ${fmtMoney(c.aidMax)}/yr, so from ${fmtMoney(c.netBest)}.`,
-      gov: ru ? `Государственная стипендия может покрыть обучение и часть проживания, но конкурс на неё отдельный. Без неё — ${money(c.total)} в год.` : `A government scholarship can cover tuition and part of living costs, but it's competitive. Without it — ${money(c.total)}/yr.`,
-      low: ru ? 'Рассчитывай на полную сумму — стипендий почти нет, но и цена невысокая.' : 'Plan for the full amount — few scholarships, but the price is low.'
-    }[c.aid];
+    const aidName = fundingLabel(c.aid);
+    const aidExplain = fundingText(u, c, ru);
     const barMax = Math.max(c.total, p.budget, 1);
     tabContent = `
       <div class="info-block reveal">
         <h4>${ru ? 'Сколько стоит год учёбы' : 'Cost of one year'}</h4>
         <div class="cost-table">
-          <div class="cost-row"><span>${ru ? 'Обучение для иностранцев' : 'International tuition'}</span><b>${money(c.tuition)}</b></div>
+          <div class="cost-row"><span>${ru ? 'Обучение по каталогу' : 'Catalog tuition'}</span><b>${money(c.tuition)}</b></div>
           <div class="cost-row"><span>${ru ? 'Жильё, еда, транспорт' : 'Housing, food, transport'}</span><b>${money(c.living)}</b></div>
           <div class="cost-row total"><span>${ru ? 'Итого в год' : 'Total per year'}</span><b>${money(c.total)}</b></div>
-          ${c.aidMax > 0 && (c.aid !== 'low' || c.domestic) ? `<div class="cost-row aid"><span>${ru ? 'Возможная помощь' : 'Possible aid'}</span><b>− ${fmtMoney(c.aidMax)}</b></div>
-          <div class="cost-row total"><span>${ru ? 'В лучшем случае' : 'Best case'}</span><b>${money(c.netBest)}</b></div>` : ''}
+
+
         </div>
         <div class="budget-viz">
           <div class="bv-row"><span>${ru ? 'Полная цена' : 'Full price'}</span><div class="bv-track"><i style="width:${Math.round(c.total / barMax * 100)}%"></i></div><b>${money(c.total)}</b></div>
-          ${c.aidMax > 0 && (c.aid !== 'low' || c.domestic) ? `<div class="bv-row best"><span>${ru ? 'С помощью' : 'With aid'}</span><div class="bv-track"><i style="width:${Math.round(c.netBest / barMax * 100)}%"></i></div><b>${money(c.netBest)}</b></div>` : ''}
+
           <div class="bv-row budget"><span>${ru ? 'Твой бюджет' : 'Your budget'}</span><div class="bv-track"><i style="width:${Math.round(p.budget / barMax * 100)}%"></i></div><b>${fmtMoney(p.budget)}</b></div>
         </div>
-        <div class="verdict v-${c.verdict}">${c.verdict === 'yes' ? ICONS.check : ICONS.info}<div><b>${verdictText}</b><span>${c.verdict === 'yes' ? (p.budget - c.total < 1000 ? (ru ? 'Впритык: запаса почти нет, заложи расходы на перелёты и страховку.' : 'Tight: almost no buffer for flights and insurance.') : (ru ? `Остаётся запас ~${fmtMoney(p.budget - c.total)} в год.` : `About ${fmtMoney(p.budget - c.total)}/yr to spare.`)) : (c.verdict === 'aid' ? (ru ? `Без помощи не хватает ~${fmtMoney(c.over)} в год.` : `Without aid you're ~${fmtMoney(c.over)}/yr short.`) : (ru ? 'Даже с типичной помощью сумма выше бюджета. Смотри вузы с полной помощью или дешевле.' : 'Even with typical aid it exceeds your budget. Look at full-aid or cheaper schools.'))}</span></div></div>
+        <div class="verdict v-${c.verdict}">${ICONS.info}<div><b>${verdictText}</b><span>${budgetText(c,ru)}</span></div></div>
       </div>
       <div class="info-block reveal">
-        <h4>${ru ? 'Финансовая помощь для иностранцев' : 'Financial aid for internationals'}</h4>
+        <h4>${ru ? 'Финансовая помощь' : 'Financial aid'}</h4>
         <div class="aid-type a-${c.aid}">${aidName}</div>
         <p class="block-note">${typoDash(aidExplain)}</p>
-        ${c.intlLimited ? `<div class="aid-note">${ICONS.graduation}<span>${ru ? 'Важно: эта помощь — только для граждан страны вуза (или сильно урезана для иностранцев). В твоём расчёте она почти не учитывается, и в подборе вуз не получает за неё баллов.' : 'Important: this aid is for domestic students only (or heavily limited for internationals). Your estimate barely counts it, and matching gives no credit for it.'}</span></div>` : ''}
-        ${c.domestic && u.country === 'Russia' ? `<div class="aid-note">${ICONS.graduation}<span>${ru ? 'Для граждан РФ есть бюджетные места: обучение бесплатно, если хватает баллов ЕГЭ. Расчёт выше это учитывает.' : 'Russian citizens can get tuition-free state-funded places with a high enough EGE score. The estimate above includes this.'}</span></div>` : ''}
-        ${d ? `<div class="aid-note">${ICONS.graduation}<span>${typoDash(L2(d.aidNote))}</span></div>` : ''}
-        <p class="fine-print">${typoDash(ru ? 'Суммы ориентировочные на 2025–26 учебный год, переведены в доллары. Точные цифры и сроки подачи на помощь — на сайте вуза' : 'Approximate 2025–26 figures in USD. Check exact numbers and aid deadlines on the university website')}${uniSite(u) ? `: <a href="${uniSite(u)}" target="_blank" rel="noopener noreferrer">${uniSite(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')}</a>` : ''}.</p>
+        ${p.degreeLevel==='bachelor' && aidPages[u.id] ? `<a href="${aidPages[u.id]}" target="_blank" rel="noopener noreferrer">${ru?'Условия на сайте вуза':'Official funding rules'} ↗</a>` : ''}
+        <p class="fine-print">${typoDash(ru ? 'Оценка в долларах США. Дата проверки цен неизвестна. Точные цифры и сроки подачи на помощь — на сайте вуза' : 'Unverified estimates in USD. Check exact numbers and aid deadlines on the university website')}${uniSite(u) ? `: <a href="${uniSite(u)}" target="_blank" rel="noopener noreferrer">${uniSite(u).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '')}</a>` : ''}.</p>
       </div>`;
   } else {
     tabContent = whyTabHtml(u, p);
@@ -7429,6 +7493,7 @@ function renderUniversityDetail() {
       </div>
     </header>
     ${keyStrip}
+    <p class="fine-print">${ru ? 'Совпадение отражает предпочтения. Категория поступления — ориентир, а не вероятность. GPA и часть диапазонов экзаменов оценочные. Проверь требования конкретной программы.' : 'Match measures preferences. Admission categories are estimates, not probabilities. GPA and some exam ranges are modeled. Check the program requirements.'}</p>
     <nav class="ud-tabs" aria-label="${isRu() ? 'Разделы карточки' : 'University sections'}">${tabs.map(([id, label]) => `<button type="button" data-uni-tab="${id}" aria-pressed="${state.activeTab === id}" class="${state.activeTab === id ? 'active' : ''}" onclick="setUniTab('${id}')">${label}</button>`).join('')}</nav>
     <div class="ud-grid">
       <div class="ud-main">${tabContent}</div>
@@ -7470,9 +7535,9 @@ function whyTabHtml(u, p) {
   add(m.strength >= 80 ? 'good' : (m.strength >= 65 ? 'ok' : 'bad'), ru ? 'Специальность' : 'Your major',
     ru ? `${majorsTxt}: направление «${dirLabel(dir).toLowerCase()}» здесь оценено на ${m.strength}/100${m.strength >= 90 ? ' — один из лучших вариантов в мире' : (m.strength >= 80 ? ' — сильная программа' : (m.strength >= 65 ? ' — нормальный уровень, но есть сильнее' : ' — это не профильное направление вуза'))}.`
       : `${majorsTxt}: ${dirLabel(dir).toLowerCase()} scores ${m.strength}/100 here${m.strength >= 90 ? ' — among the best anywhere' : (m.strength >= 80 ? ' — a strong program' : (m.strength >= 65 ? ' — decent, but stronger options exist' : ' — not a core strength of this school'))}.`);
-  add(c.verdict === 'yes' ? 'good' : (c.verdict === 'aid' ? 'ok' : 'bad'), ru ? 'Бюджет' : 'Budget',
-    ru ? `Год с жильём — ${c.total ? fmtMoney(c.total) : 'бесплатно'}, твой бюджет — ${fmtMoney(p.budget)}. ${c.verdict === 'yes' ? 'Укладываешься без помощи.' : (c.verdict === 'aid' ? `Уложишься только с помощью: в лучшем случае ${fmtMoney(c.netBest)}.` : `Даже с помощью не хватает ~${fmtMoney(c.gap)} в год.`)}`
-      : `A year all-in costs ${c.total ? fmtMoney(c.total) : 'nothing'}, your budget is ${fmtMoney(p.budget)}. ${c.verdict === 'yes' ? 'You fit without aid.' : (c.verdict === 'aid' ? `Fits only with aid: best case ${fmtMoney(c.netBest)}.` : `Even with aid you're ~${fmtMoney(c.gap)}/yr short.`)}`);
+  add(c.verdict === 'yes' ? 'good' : 'ok', ru ? 'Бюджет' : 'Budget', budgetText(c,ru));
+
+
   const gpaPos = p.gpa < u.gpa25 ? (ru ? 'ниже' : 'below') : (p.gpa > u.gpa75 ? (ru ? 'выше' : 'above') : (ru ? 'внутри' : 'within'));
   add(m.reality === 'Likely' ? 'good' : (m.reality === 'Target' ? 'ok' : 'bad'), ru ? 'Шансы' : 'Odds',
     ru ? `Твой GPA ${p.gpa} — ${gpaPos} диапазона принятых (${u.gpa25}–${u.gpa75}). Принимают ${Math.max(1, Math.round(u.acceptance * 100))}% заявок. Итог: ${chanceLabel(m.reality).toLowerCase()}.`
@@ -7511,7 +7576,7 @@ function whyTabHtml(u, p) {
     const er = egeReality(u, p);
     add(er === 'Likely' ? 'good' : (er === 'Target' ? 'ok' : 'bad'), ru ? 'ЕГЭ' : 'EGE', ru ? `Твой ЕГЭ — ${p.tests.EGE.score}. ${er === 'Likely' ? 'Это хороший результат для бюджетных мест.' : (er === 'Target' ? 'На бюджет можно пройти, но многое зависит от специальности.' : 'На популярные бюджетные программы баллов может не хватить — посмотри проходные баллы своей специальности.')}` : `Your EGE total is ${p.tests.EGE.score}. Cutoffs for tuition-free places depend on the program.`);
   }
-  if (p.needsAid === true) add(['full', 'gov'].includes(c.aid) ? 'good' : (c.aid === 'low' ? 'bad' : 'ok'), ru ? 'Финпомощь' : 'Financial aid', d ? L2(d.aidNote) : '');
+  if(p.needsAid === true) add('ok',ru?'Финпомощь':'Financial aid',fundingText(u,c,ru));
   const goodN = rows.filter(r => r.lvl === 'good').length;
   const summary = ru
     ? (goodN >= 4 ? 'Сильный кандидат в твой список' : (goodN >= 2 ? 'Подходит с оговорками' : 'Скорее не твой вариант'))
@@ -7547,7 +7612,7 @@ function quickTakeaway(u) {
   if (m.strength >= 90) plus.push(ru ? `Топ по направлению «${dl}»` : `Top for ${dl}`);
   else if (m.strength >= 78) plus.push(ru ? `Сильная программа: ${dl}` : `Strong in ${dl}`);
   if (c.verdict === 'yes') plus.push(ru ? 'Укладывается в твой бюджет' : 'Fits your budget');
-  else if (c.verdict === 'aid') plus.push(ru ? (c.aid === 'full' ? 'Покрывает нужду — шанс уложиться в бюджет' : 'В бюджет — только со стипендией') : (c.aid === 'full' ? 'Meets need — can fit your budget' : 'Fits budget only with a scholarship'));
+  else if (c.verdict === 'aid') minus.push(budgetText(c,ru));
   if (m.reality === 'Likely') plus.push(ru ? 'Твои баллы выше, чем у большинства принятых' : 'Your scores beat most admits');
   if (d && plus.length < 2) plus.push(L2(d.pros)[0]);
   if (m.strength < 65) minus.push(ru ? `Слабее по направлению «${dl}»` : `Weaker for ${dl}`);
