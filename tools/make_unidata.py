@@ -27,6 +27,12 @@ def main():
     with open(META, encoding="utf-8") as f:
         updated = json.load(f).get("updated_at", "")
 
+    with open(os.path.join(ROOT, "data", "programs.json"), encoding="utf-8") as f:
+        programs = json.load(f)
+    references = {
+        key: {**value.get("reference", {}), "grant": value.get("aid")}
+        for key, value in programs.items() if value.get("reference") or value.get("aid")
+    }
     universities = []
     extra = {}
     desc_ru = {}
@@ -118,6 +124,7 @@ def main():
         "",
         f'const UNI_PHOTO_EXTRA = {js(photos)};',
         "",
+        f'const UNI_REFERENCES = {js(references)};',
         f'const UNI_DATA = {js(data)};',
         "",
         f'const TOTAL_UNIVERSITIES_COUNT = {len(rows)};',
@@ -127,7 +134,7 @@ def main():
         f'const REAL_COUNTRIES_BY_CONTINENT = {js(countries)};',
         "",
     ]
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(parts))
     print(f"unidata.js: {len(rows)} universities, catalog updated {updated}")
 
