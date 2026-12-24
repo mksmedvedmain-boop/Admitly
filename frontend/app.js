@@ -3586,12 +3586,40 @@ function painTitleMarkup() {
   return `<span class="lp-pain-title-lead">Nobody prepares you for</span><span class="lp-pain-title-big">how stressful this actually is.</span>`;
 }
 
+
+// Continuous snowpack below the campus. All positions are relative to the landing page.
+function winterDepthMarkup() {
+  const ridges = [
+    'M0 94 C250 64 397 310 922 168 S1310 42 1600 95',
+    'M0 46 C405 12 604 344 1098 184 Q1400 74 1600 138',
+    'M0 130 C326 24 492 96 777 167 S1255 279 1600 82',
+    'M0 63 C438 216 595 238 978 124 S1412 80 1600 145'
+  ];
+  const banks = ridges.map((path,i) => `
+    <svg class="snowBank" viewBox="0 0 1600 540" preserveAspectRatio="none" style="top:${[1,22,47,73][i]}%">
+      <defs><linearGradient id="powder${i}" x2="0" y2="1">
+        <stop stop-color="#fff"/><stop offset=".31" stop-color="#f6fcff"/>
+        <stop offset=".56" stop-color="#bbdef7" stop-opacity=".55"/>
+        <stop offset="1" stop-color="#89b8df" stop-opacity="0"/>
+      </linearGradient></defs>
+      <path d="${path} V540H0Z" fill="url(#powder${i})"/>
+      <path d="${path}" fill="none" stroke="#fff" stroke-width="3"/>
+      <path d="${path}" transform="translate(0 26)" fill="none" stroke="#b1d6ee" stroke-opacity=".38" stroke-width="2"/>
+    </svg>`).join('');
+  const crystals = Array.from({length:72},(_,i) => {
+    const x = (i*37%97)/97*24;
+    return `<i style="left:${i%2?x:100-x}%;top:${(i*53%101)*.95}%;width:${i%9===0?15:3+i%5}px;animation-delay:-${i%7}s"></i>`;
+  }).join('');
+  return '<div class="snowDepth">'+banks+crystals+'</div>';
+}
+
 function renderLanding() {document.getElementById('tides')?.dispose?.();
   const L = document.getElementById('landing');
   L.innerHTML = `
     <div class="lp-bg-fx" aria-hidden="true">
       <div class="lp-bg-fx-day">${heroDayMotesMarkup()}${heroDayMistMarkup()}${heroDayCloudsMarkup()}${oceanDetails()}${heroFishMarkup()}${heroSeaBubblesMarkup()}${seaFloorMarkup()}</div>
       <div class="lp-bg-fx-night">${nightSkyMarkup(110, true)}<div class="earthRim"></div></div>
+      ${winterDepthMarkup()}
       <div class="lp-bg-fx-fade"></div>
     </div>
     <header class="hd" id="lp-header">
@@ -3810,7 +3838,6 @@ function renderLanding() {document.getElementById('tides')?.dispose?.();
         </div>
         <div class="lp-footer-bottom">
           <span>© 2026 Admitly. ${t('footer_rights')}</span>
-          <span class="lp-badge-live"><i></i>${state.lang === 'ru' ? 'Демо-версия · собирается в открытую' : 'Demo build · building in public'}</span>
         </div>
       </div>
     </footer>
