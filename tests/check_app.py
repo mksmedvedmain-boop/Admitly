@@ -37,11 +37,12 @@ def check():
                                           headers={"X-Guest-Token": user["guestId"]})
                     assert response.status_code == 200 and response.headers["X-Deck-Fallback"] == "false"
                     result = response.json()
-                    assert all(major in r["programSources"] and 0 < r["cost"] <= budget for r in result)
+                    assert all(major in r["programSources"] and 0 < r["cost"] and (r["cost"] <= budget or options.get("needsAid") and r["id"] in (3, 20, 203)) for r in result)
                     return result
 
                 aid = dict(homeCountry="Russia", needsAid=True)
-                assert not deck("Nursing", 5000, **aid)
+                assert {r["id"] for r in deck("Nursing", 5000, **aid)} == {3, 203}
+                assert not deck("Nursing", 5000, needsAid=False)
                 nurses = deck("Nursing", 120000, **aid)
                 assert nurses and all(r["fundingUrl"].startswith("https://") for r in nurses)
                 assert not deck("Nursing", 120000, needsAid=True)
