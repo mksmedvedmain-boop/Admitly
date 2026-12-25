@@ -1258,9 +1258,10 @@ const API_BASE = (() => {
   return prod;
 })();
 
+if(typeof window!=='undefined' && API_BASE) fetch(API_BASE+'/health').catch(()=>{});
 async function apiRequest(path, options = {}, { rawResponse, silent } = {}) {
   let res;
-  // ТАЙМАУТ ЗАПРОСА (20 секунд). Без него «спящий» бэкенд на Render
+  // ТАЙМАУТ ЗАПРОСА (75 секунд). Без него «спящий» бэкенд на Render
   // (холодный старт 10-30 секунд) или оборвавшаяся сеть оставляли fetch
   // висеть НАВСЕГДА: fetch не резолвится и не падает, поэтому catch в
   // finishOnboarding никогда не срабатывал — приложение просто
@@ -1269,7 +1270,7 @@ async function apiRequest(path, options = {}, { rawResponse, silent } = {}) {
   // пришли, а тело висит, res.json() точно так же отвергается по abort —
   // таймер снимается только после полного чтения ответа.
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 20000);
+  const timer = setTimeout(() => ctrl.abort(), 75000);
   try {
     res = await fetch(API_BASE + path, {
       headers: {
@@ -1619,7 +1620,7 @@ function rescoreAll() {
     u._reality = realityFor(u, p);
     u._match = computeMatch(u, p);
   });
-  state.deck.sort((a, b) => b._match - a._match);
+  state.deck.sort((a,b)=>Number(!!awardScenario(a))-Number(!!awardScenario(b)) || b._match-a._match);
 }
 
 function uniDesc(u) {
@@ -2061,7 +2062,20 @@ function fundingLabel(key) {
   };
   return L2(labels[key] || ['Условия нужно уточнить','Check funding rules']);
 }
+function awardScenario(u) {
+  const p=state.profile;
+  if(!p.needsAid || !u.fundingUrl || p.degreeLevel!=='bachelor' || !p.homeCountry || p.homeCountry===u.country) return '';
+  const c=costInfo(u,p);
+  if(!c.gap) return '';
+  if(u.id===3) return isRu()?'Stamps · $0 по смете при победе в конкурсе':'Stamps · $0 within covered costs if awarded';
+  if(u.id===203) return (isRu()?'Penn · нужна помощь от ':'Penn · aid needed from ')+fmtMoney(c.gap)+(isRu()?' в год. Взнос определит вуз':' per year. Penn determines your share');
+  if(u.id===20 && c.living<=p.budget) return (isRu()?'KAIST · при покрытии обучения останется ':'KAIST · with tuition covered, remaining ')+fmtMoney(c.living)+(isRu()?'/год':'/year');
+  return '';
+}
 function grantBadge(u) {
+  const scenario=awardScenario(u);
+  if(scenario) return '<span class="uni-grant grant-unknown">'+esc2(scenario)+'</span>';
+  if(u.fundingUrl && state.profile.needsAid && u.cost<=state.profile.budget) return '<span class="uni-grant grant-unknown">'+(isRu()?'В рамках бюджета':'Within budget')+'</span>';
   if(u.fundingUrl) return `<span class="uni-grant grant-unknown">${ICONS.spark}<span>${isRu()?'Есть условия помощи':'Aid policies available'}</span></span>`;
   return `<span class="uni-grant grant-unknown">${ICONS.spark}<span>${fundingLabel(grantKeyOf(u))}</span></span>`;
 }
@@ -2570,7 +2584,7 @@ function onSimSliderChange(uniId) {
 function eligibleForDeck(u) {
   const p = state.profile;
   const majors = p.majors?.length ? p.majors : [p.major];
-  return u.cost>0 && u.cost<=p.budget && (!p.needsAid || !!u.fundingUrl)
+  return u.cost>0 && (u.cost<=p.budget || !!awardScenario(u)) && (!p.needsAid || !!u.fundingUrl)
     && (!p.continents?.length || p.continents.includes(u.continent))
     && (!p.countries?.length || p.countries.includes(u.country))
     && majors.some(m=>u.programSources?.[m])
@@ -2585,7 +2599,7 @@ async function buildDeck() {
   state.deckFallback = false;
   const rows = await res.json();
   state.deck = rows.filter(eligibleForDeck).map(fromApiUniScored);
-  state.deck.sort((a, b) => b._match - a._match);
+  state.deck.sort((a,b)=>Number(!!awardScenario(a))-Number(!!awardScenario(b)) || b._match-a._match);
   state.deck.forEach(u => { state.uniCache[u.id] = u; });
   state.deckError = null;
 }
@@ -4758,7 +4772,7 @@ function renderOnboarding() {
       </div>
       <div class="field">
         <label>${t('aid_label')}</label>
-        <p class="block-note">${isRu()?'При выборе «Да» покажем только вузы с опубликованными условиями помощи для твоей категории. Год учёбы с проживанием должен укладываться в бюджет до скидок.':'Yes limits results to published funding options for your applicant group. Tuition and living costs must fit your budget before aid.'}</p>
+        <p class="block-note">${isRu()?'При выборе «Да» покажем только вузы с опубликованными условиями помощи для твоей категории. Дорогие варианты с возможным покрытием разницы отмечены отдельно. Выплата не гарантирована.':'Yes limits results to published funding options for your applicant group. Conditional funding options are labelled separately. Awards are not guaranteed.'}</p>
         <div class="chip-group">
           ${chip(t('aid_yes'), p.needsAid === true, `setAid(true)`)}
           ${chip(t('aid_no'), p.needsAid === false, `setAid(false)`)}
@@ -7607,7 +7621,7 @@ function renderUniversityDetail() {
     const feeLink=rate.fees || (p.degreeLevel==='bachelor' ? reference.fees : null);
     const aidLink=u.fundingUrl || reference.aidOffice;
     const aidName = u.fundingUrl ? (ru?'Условия опубликованы':'Published funding rules') : fundingLabel('unknown');
-    const aidExplain = fundingText(u, c, ru);
+    const aidExplain = (awardScenario(u) ? awardScenario(u)+'. ' : '') + (u.id===203 && u.fundingUrl ? (ru?'Penn покрывает рассчитанную вузом потребность принятых получателей помощи. В пакет может входить работа.':'Penn meets demonstrated need for admitted aid recipients. Work-study may be included.') : fundingText(u, c, ru));
     const barMax = Math.max(c.total, p.budget, 1);
     tabContent = `
       <div class="info-block reveal">
