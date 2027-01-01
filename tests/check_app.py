@@ -30,6 +30,8 @@ def check():
         assert rows and len({row["id"] for row in rows}) == len(rows)
         try:
             with TestClient(main.app) as client:
+                full_need = {1, 27, 28, 29, 130, 132, 134, 145, 201, 202, 203, 204, 205, 213, 339}
+
                 def deck(major, budget, **options):
                     profile = dict(major=major, majors=[major], budget=budget, **options)
                     user = client.post("/users", json={"profile": profile}).json()
@@ -37,12 +39,27 @@ def check():
                                           headers={"X-Guest-Token": user["guestId"]})
                     assert response.status_code == 200 and response.headers["X-Deck-Fallback"] == "false"
                     result = response.json()
-                    assert all(major in r["programSources"] and 0 < r["cost"] and (r["cost"] <= budget or options.get("needsAid") and r["id"] in (3, 20, 203)) for r in result)
+                    assert all(major in r["programSources"] and 0 < r["cost"] and (r["cost"] <= budget or options.get("needsAid") and r["id"] in full_need | {3, 20}) for r in result)
                     return result
 
                 aid = dict(homeCountry="Russia", needsAid=True)
-                assert {r["id"] for r in deck("Nursing", 5000, **aid)} == {3, 203}
+                nursing = {r["id"]: r for r in deck("Nursing", 5000, **aid)}
+                assert set(nursing) == {3, 203}
+                assert nursing[203]["cost"] == 99412
+                assert nursing[203]["programSources"]["Nursing"].startswith("https://catalog.upenn.edu/")
+                assert nursing[3]["programSources"]["Nursing"].startswith("https://bulletin.miami.edu/")
+                assert 203 not in {r["id"] for r in deck("Nursing", 99411, needsAid=False)}
                 assert not deck("Nursing", 5000, needsAid=False)
+                low = {r["id"]: r for r in deck("Computer Science", 5000, **aid)}
+                assert full_need <= low.keys(), full_need - low.keys()
+                assert all(low[i]["fundingUrl"].startswith("https://") for i in full_need)
+                assert low[202]["cost"] == 97985 and low[205]["cost"] == 99994
+                assert low[132]["cost"] == 97386 and low[339]["cost"] == 93338
+                assert low[132]["programSources"]["Computer Science"].startswith("https://www.middlebury.edu/")
+                assert 20 not in low
+                assert not full_need.intersection(r["id"] for r in deck("Computer Science", 5000, needsAid=False))
+                assert not deck("Computer Science", 5000, degreeLevel="master", **aid)
+                assert 220 not in {r["id"] for r in deck("Nursing", 120000)}
                 nurses = deck("Nursing", 120000, **aid)
                 assert nurses and all(r["fundingUrl"].startswith("https://") for r in nurses)
                 assert not deck("Nursing", 120000, needsAid=True)
