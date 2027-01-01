@@ -2088,7 +2088,7 @@ function budgetText(c,ru) {
 }
 function fundingText(u,c,ru) {
   if(u.fundingUrl && UNI_REFERENCES[u.id]?.grant?.coverage==='demonstrated_need'){
-    return ru?'Подай заявку на помощь в срок. Вуз сам определяет потребность по доходам и имуществу семьи. В пакет могут входить работа или заём. Точный остаток станет известен после решения вуза.':'Apply for aid by the deadline. The university calculates need from family finances. Work or loans may be included. Your final cost depends on the award.';
+    return ru?'При одобрении помощи вуз покрывает рассчитанную им потребность. Она может быть меньше разницы с твоим бюджетом. Подай заявку в срок. В пакет могут входить работа или заём. Точный остаток станет известен после решения вуза.':'If approved, aid covers need as calculated by the university. This can be less than your budget gap. Apply by the deadline. Work or loans may be included. Your final cost depends on the award.';
   }
   const notes={
     4:['Иностранцы могут участвовать в конкурсе при подаче в срок. Стипендия не покрывает все расходы.','International applicants can compete by applying on time. Awards do not cover all costs.'],
@@ -2599,7 +2599,7 @@ function eligibleForDeck(u) {
 }
 function deckCriteria(){
   const p=state.profile;
-  return JSON.stringify(['aid-13',p.degreeLevel,p.homeCountry,p.majors,p.major,p.needsAid]);
+  return JSON.stringify(['aid-14',p.degreeLevel,p.homeCountry,p.majors,p.major,p.needsAid]);
 }
 async function buildDeck() {
   const res = await apiFetchDeck(state.userId);
@@ -7661,13 +7661,14 @@ function renderUniversityDetail() {
       <div class="info-block reveal">
         <h4>${ru ? 'Сколько стоит год учёбы' : 'Cost of one year'}</h4>
         <div class="cost-table">
-          <div class="cost-row"><span>${ru ? 'Обучение по каталогу' : 'Catalog tuition'}</span><b>${money(c.tuition)}</b></div>
+          <div class="cost-row"><span>${rate.includesFees ? (ru?'Обучение и сборы':'Tuition and fees') : (ru?'Обучение по каталогу':'Catalog tuition')}</span><b>${money(c.tuition)}</b></div>
           <div class="cost-row"><span>${ru ? 'Расходы помимо обучения' : 'Other annual costs'}</span><b>${money(c.living)}</b></div>
           <div class="cost-row total"><span>${ru ? 'Итого в год' : 'Total per year'}</span><b>${money(c.total)}</b></div>
 
 
         </div>
         <div class="catalog-source">
+          ${rate.nonresident ? (ru?'Тариф для нерезидентов Калифорнии.':'Nonresident California rate.') : rate.internationalRate ? (ru?'Смета для иностранных студентов.':'International student budget.') : ''}
           ${rate.amount ? `<strong>${c.nursing ? majorLabel('Nursing') : (ru?'Бакалавриат':'Undergraduate')} · ${rate.year}</strong>
           <div>${rate.amount.toLocaleString(ru?'ru-RU':'en-US')} ${rate.currency} ${ru?'в год по данным вуза':'per year, university rate'}${rate.fxDate ? ` · ${ru?'курс ЕЦБ на':'ECB rate on'} ${rate.fxDate}` : ''}</div>
           ${c.nursing && rate.usd<c.tuition ? `<small>${ru?'В подборе оставили более высокую оценку каталога.':'Matching retains the higher catalog estimate.'}</small>` : ''}` : `<strong>${ru?'Оценка каталога. Тариф программы не сверён.':'Catalog estimate. Program fee unverified.'}</strong>`}
