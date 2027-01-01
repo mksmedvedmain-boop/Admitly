@@ -159,6 +159,13 @@
       "unitid": "110680",
       "aidOffice": "https://fas.ucsd.edu/",
       "fees": "https://students.ucsd.edu/finances/fees/registration/2026-27/index.html"
+    },
+    "programUrls": {
+      "bachelor": {
+        "History": "https://history.ucsd.edu/",
+        "Philosophy": "https://philosophy.ucsd.edu/",
+        "Political Science": "https://polisci.ucsd.edu/"
+      }
     }
   },
   "3": {
@@ -757,6 +764,14 @@
       "unitid": "211440",
       "aidOffice": "https://admission.enrollment.cmu.edu/pages/financial-aid",
       "fees": "https://www.cmu.edu/dietrich/students/prospective/undergraduate/undergraduate-admission-process"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Economics": "https://www.cmu.edu/admission/majors-programs/dietrich-college-of-humanities-social-sciences/economics",
+        "Mechanical Engineering": "https://www.cmu.edu/admission/majors-programs/college-of-engineering/mechanical-engineering",
+        "Philosophy": "https://www.cmu.edu/admission/majors-programs/dietrich-college-of-humanities-social-sciences/philosophy",
+        "Physics": "https://www.cmu.edu/admission/majors-programs/mellon-college-of-science/physics"
+      }
     }
   },
   "9": {
@@ -1736,7 +1751,6 @@
       "Political Science": "45.1001",
       "Sociology": "45.1101",
       "Music": "50.0901",
-      "Nursing": "51.3801",
       "History": "54.0101"
     },
     "phd": {
@@ -1762,7 +1776,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://financialaid.duke.edu/forms-resources/awarding-policy/"
+      "url": "https://financialaid.duke.edu/forms-resources/awarding-policy/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 68758,
@@ -1770,6 +1785,22 @@
       "unitid": "198419",
       "aidOffice": "https://www.finaid.duke.edu/",
       "fees": "https://financialaid.duke.edu/parents/cost-and-value/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "History": "https://history.duke.edu/undergraduate",
+        "Linguistics": "https://linguisticsprogram.duke.edu/",
+        "Mathematics": "https://math.duke.edu/",
+        "Philosophy": "https://philosophy.duke.edu/",
+        "Political Science": "https://polisci.duke.edu/",
+        "Sociology": "https://sociology.duke.edu/undergraduate-program"
+      }
+    },
+    "restrictedPrograms": {
+      "Nursing": {
+        "reason": "ABSN final cohort entered spring 2025. The replacement is graduate-level.",
+        "url": "https://nursing.duke.edu/news/duke-university-school-nursing-announces-launch-masters-entry-program"
+      }
     }
   },
   "34": {
@@ -1846,7 +1877,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://financialaid.rice.edu/forms-resources/frequently-asked-questions"
+      "url": "https://financialaid.rice.edu/apply-aid/international-students",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 64144,
@@ -1857,6 +1889,23 @@
       "amount": 71140,
       "currency": "USD",
       "fees": "https://financialaid.rice.edu/cost-attendance"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://ga.rice.edu/programs-study/departments-programs/social-sciences/anthropology/",
+        "Architecture": "https://ga.rice.edu/programs-study/departments-programs/architecture/architecture/architecture-ba/",
+        "Chemistry": "https://ga.rice.edu/programs-study/departments-programs/natural-sciences/chemistry/",
+        "Computer Science": "https://ga.rice.edu/programs-study/departments-programs/engineering/computer-science/",
+        "Economics": "https://ga.rice.edu/programs-study/departments-programs/social-sciences/economics/",
+        "History": "https://ga.rice.edu/programs-study/departments-programs/humanities/history/",
+        "Linguistics": "https://ga.rice.edu/programs-study/departments-programs/social-sciences/linguistics/",
+        "Mathematics": "https://ga.rice.edu/programs-study/departments-programs/natural-sciences/mathematics/",
+        "Mechanical Engineering": "https://ga.rice.edu/programs-study/departments-programs/engineering/mechanical-engineering/",
+        "Neuroscience": "https://ga.rice.edu/programs-study/departments-programs/natural-sciences/neuroscience/",
+        "Philosophy": "https://ga.rice.edu/programs-study/departments-programs/humanities/philosophy/",
+        "Political Science": "https://ga.rice.edu/programs-study/departments-programs/social-sciences/political-science/",
+        "Sociology": "https://ga.rice.edu/programs-study/departments-programs/social-sciences/sociology/"
+      }
     }
   },
   "35": {
@@ -2814,7 +2863,21 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://catalog.ufl.edu/UGRD/colleges-schools/UGNUR/NSG_BSN/"
+        "Nursing": "https://catalog.ufl.edu/UGRD/colleges-schools/UGNUR/NSG_BSN/",
+        "Anthropology": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/APY_BA_BS/",
+        "Architecture": "https://catalog.ufl.edu/UGRD/colleges-schools/UGDCP/ARC_BDES/",
+        "Civil Engineering": "https://catalog.ufl.edu/UGRD/colleges-schools/UGENG/CVE_BSCE/",
+        "Economics": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/ECO_BA/",
+        "Electrical Engineering": "https://catalog.ufl.edu/UGRD/colleges-schools/UGENG/ELE_BSEE/",
+        "History": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/HY_BA/",
+        "Linguistics": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/LIN_BA/",
+        "Mathematics": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/MAT_BA_BS/",
+        "Mechanical Engineering": "https://catalog.ufl.edu/UGRD/colleges-schools/UGENG/MCE_BSME/",
+        "Philosophy": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/PPY_BA/",
+        "Physics": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/PS_BA_BS/",
+        "Political Science": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/POL_BA/",
+        "Psychology": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/PSY_BS/",
+        "Sociology": "https://catalog.ufl.edu/UGRD/colleges-schools/UGLAS/SOC_BA/"
       }
     }
   },
@@ -3580,7 +3643,13 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://nursing.virginia.edu/academics/bsn/"
+        "Nursing": "https://nursing.virginia.edu/academics/bsn/",
+        "Anthropology": "https://anthropology.as.virginia.edu/undergraduate-degree-programs",
+        "Chemistry": "https://chemistry.as.virginia.edu/undergraduate",
+        "History": "https://history.virginia.edu/undergradprogram",
+        "Philosophy": "https://philosophy.virginia.edu/major",
+        "Physics": "https://www.phys.virginia.edu/Education/undergrad.asp",
+        "Sociology": "https://sociology.as.virginia.edu/welcome-sociology"
       }
     }
   },
@@ -4027,7 +4096,7 @@
       "unitid": "167358",
       "aidOffice": "https://studentfinance.northeastern.edu/",
       "year": "2026/27",
-      "amount": 70224,
+      "amount": 71050,
       "currency": "USD",
       "fees": "https://admissions.northeastern.edu/cost-financial-aid/?trk=article-ssr-frontend-pulse_little-text-block"
     }
@@ -5082,6 +5151,22 @@
       "unitid": "223232",
       "aidOffice": "https://onestop.web.baylor.edu/",
       "fees": "https://admissions.web.baylor.edu/admission/international/financial-assistance-international-students"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://admissions.web.baylor.edu/degrees/anthropology",
+        "Biology": "https://admissions.web.baylor.edu/degrees/biology",
+        "Computer Science": "https://admissions.web.baylor.edu/degrees/computer-science",
+        "Economics": "https://admissions.web.baylor.edu/degrees/economics",
+        "Linguistics": "https://admissions.web.baylor.edu/degrees/linguistics",
+        "Mathematics": "https://admissions.web.baylor.edu/degrees/mathematics",
+        "Mechanical Engineering": "https://admissions.web.baylor.edu/degrees/mechanical-engineering",
+        "Neuroscience": "https://admissions.web.baylor.edu/degrees/neuroscience",
+        "Nursing": "https://admissions.web.baylor.edu/degrees/nursing",
+        "Philosophy": "https://admissions.web.baylor.edu/degrees/philosophy",
+        "Physics": "https://admissions.web.baylor.edu/degrees/physics",
+        "Psychology": "https://admissions.web.baylor.edu/degrees/psychology"
+      }
     }
   },
   "81": {
@@ -5156,6 +5241,22 @@
       "amount": 71816,
       "currency": "USD",
       "fees": "https://www.smu.edu/-/media/site/admission/connectwithus/student-resources/fy27/270054-international-one-sheet-fy27_digital.pdf#page=1"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.smu.edu/dedman/academics/departments/anthropology/undergraduate/anthropology-degree",
+        "Chemistry": "https://www.smu.edu/dedman/academics/departments/chemistry/undergraduate/chemistry-degree",
+        "Civil Engineering": "https://www.smu.edu/lyle/undergraduate/bs-civil-engineering",
+        "Computer Science": "https://www.smu.edu/lyle/departments/cs/bachelors-degree-programs",
+        "History": "https://www.smu.edu/dedman/academics/departments/history/undergraduate/ba-history",
+        "Mathematics": "https://www.smu.edu/dedman/academics/departments/math/undergraduate/ba-bs-mathematics",
+        "Philosophy": "https://www.smu.edu/dedman/academics/departments/philosophy/undergraduate/major",
+        "Physics": "https://www.smu.edu/dedman/academics/departments/physics/undergraduate",
+        "Political Science": "https://www.smu.edu/dedman/academics/departments/political-science/undergraduate/ba-political-science",
+        "Psychology": "https://www.smu.edu/dedman/academics/departments/psychology/undergraduate/ba-bs-psychology",
+        "Public Policy": "https://www.smu.edu/dedman/academics/departments/political-science/undergraduate/ba-public-policy",
+        "Sociology": "https://www.smu.edu/dedman/academics/departments/sociology/undergraduate/majors/sociology-degree"
+      }
     }
   },
   "82": {
@@ -5258,7 +5359,23 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://admissions.uiowa.edu/academics/nursing"
+        "Nursing": "https://admissions.uiowa.edu/academics/nursing",
+        "Anthropology": "https://admissions.uiowa.edu/academics/anthropology",
+        "Biology": "https://admissions.uiowa.edu/academics/biology",
+        "Chemistry": "https://admissions.uiowa.edu/academics/chemistry",
+        "Civil Engineering": "https://admissions.uiowa.edu/academics/civil-engineering",
+        "Computer Science": "https://admissions.uiowa.edu/academics/computer-science",
+        "Economics": "https://admissions.uiowa.edu/academics/economics",
+        "Electrical Engineering": "https://admissions.uiowa.edu/academics/electrical-engineering",
+        "History": "https://admissions.uiowa.edu/academics/history",
+        "Linguistics": "https://admissions.uiowa.edu/academics/linguistics",
+        "Mathematics": "https://admissions.uiowa.edu/academics/mathematics",
+        "Mechanical Engineering": "https://admissions.uiowa.edu/academics/mechanical-engineering",
+        "Neuroscience": "https://admissions.uiowa.edu/academics/neuroscience",
+        "Philosophy": "https://admissions.uiowa.edu/academics/philosophy",
+        "Physics": "https://admissions.uiowa.edu/academics/physics",
+        "Political Science": "https://admissions.uiowa.edu/academics/political-science",
+        "Sociology": "https://admissions.uiowa.edu/academics/sociology"
       }
     }
   },
@@ -5627,6 +5744,22 @@
       "unitid": "159391",
       "aidOffice": "https://www.lsu.edu/financialaid/index.php",
       "fees": "https://lsumobileapps.lsu.edu/bgtplan/Tuition-Fees/2026-2027/undergrad.pdf#page=1"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Chemistry": "https://www.lsu.edu/majors/science/chemistry.php",
+        "Civil Engineering": "https://www.lsu.edu/majors/engineering/civil-engineering.php",
+        "Computer Science": "https://www.lsu.edu/majors/engineering/computer-science.php",
+        "Electrical Engineering": "https://www.lsu.edu/majors/engineering/electrical-engineering.php",
+        "History": "https://www.lsu.edu/majors/hss/history.php",
+        "Mathematics": "https://www.lsu.edu/majors/science/mathematics.php",
+        "Mechanical Engineering": "https://www.lsu.edu/majors/engineering/mechanical-engineering.php",
+        "Philosophy": "https://www.lsu.edu/majors/hss/philosophy.php",
+        "Physics": "https://www.lsu.edu/majors/science/physics.php",
+        "Political Science": "https://www.lsu.edu/majors/hss/political-science.php",
+        "Psychology": "https://www.lsu.edu/majors/hss/psychology.php",
+        "Sociology": "https://www.lsu.edu/majors/hss/sociology.php"
+      }
     }
   },
   "87": {
@@ -5813,7 +5946,8 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://bulletin.auburn.edu/undergraduate/schoolofnursing/nursingtraditional_major/"
+        "Nursing": "https://bulletin.auburn.edu/undergraduate/schoolofnursing/nursingtraditional_major/",
+        "Philosophy": "https://bulletin.auburn.edu/undergraduate/collegeofliberalarts/departmentofphilosophyphil/philosophy_major/"
       }
     }
   },
@@ -5987,6 +6121,11 @@
       "unitid": "218663",
       "aidOffice": "https://www.sc.edu/financialaid/",
       "fees": "https://sc.edu/admissions-at-sc/tuition-aid/index.php"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://www.sc.edu/study/colleges_schools/nursing/index.php"
+      }
     }
   },
   "91": {
@@ -6173,7 +6312,12 @@
       "ipedsYear": "2024/25",
       "unitid": "212054",
       "aidOffice": "https://drexel.edu/drexelcentral/finaid/overview/",
-      "fees": "https://drexel.edu/drexelcentral/cost/international/"
+      "fees": "https://drexel.edu/drexelcentral/cost/international/",
+      "amount": 65798,
+      "year": "2026/27",
+      "currency": "USD",
+      "includesFees": true,
+      "internationalRate": true
     }
   },
   "93": {
@@ -6272,7 +6416,8 @@
       "year": "2026/27",
       "amount": 69180,
       "currency": "USD",
-      "fees": "https://www.syracuse.edu/admissions-aid/cost-of-attendance/international-costs/"
+      "fees": "https://www.syracuse.edu/admissions-aid/cost-of-attendance/international-costs/",
+      "internationalRate": true
     }
   },
   "94": {
@@ -7179,7 +7324,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.williams.edu/admission-aid/tuition-aid/requirements-and-deadlines/"
+      "url": "https://www.williams.edu/admission-aid/tuition-aid/requirements-and-deadlines/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 68560,
@@ -7214,7 +7360,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.amherst.edu/offices/financialaid/frequently-asked-questions"
+      "url": "https://www.amherst.edu/offices/financialaid/frequently-asked-questions",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 70480,
@@ -7261,6 +7408,14 @@
       "amount": 76140,
       "currency": "USD",
       "fees": "https://www.vassar.edu/admission/financial-aid/tuition/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.vassar.edu/anthropology",
+        "Chemistry": "https://www.vassar.edu/chemistry",
+        "Political Science": "https://www.vassar.edu/political-science",
+        "Sociology": "https://www.vassar.edu/sociology"
+      }
     }
   },
   "131": {
@@ -7282,7 +7437,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.bowdoin.edu/news/2022/07/bowdoin-college-expands-need-blind-admissions-policy-to-include-international-students.html"
+      "url": "https://www.bowdoin.edu/student-aid/apply-for-aid/international-students.html",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 67832,
@@ -7333,7 +7489,11 @@
     },
     "programUrls": {
       "bachelor": {
-        "Computer Science": "https://www.middlebury.edu/college/academics/computer-science"
+        "Computer Science": "https://www.middlebury.edu/college/academics/computer-science",
+        "Biology": "https://www.middlebury.edu/college/academics/biology",
+        "Economics": "https://www.middlebury.edu/college/academics/economics",
+        "Neuroscience": "https://www.middlebury.edu/college/academics/neuroscience",
+        "Philosophy": "https://www.middlebury.edu/college/academics/philosophy"
       }
     }
   },
@@ -7411,6 +7571,11 @@
       "amount": 71750,
       "currency": "USD",
       "fees": "https://admissions.rochester.edu/campus-life/university-facts/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Political Science": "https://www.sas.rochester.edu/psc/"
+      }
     }
   },
   "134": {
@@ -7988,6 +8153,15 @@
       "unitid": "196097",
       "aidOffice": "https://www.stonybrook.edu/commcms/finaid/",
       "fees": "https://www.stonybrook.edu/commcms/finaid/newstudents/COA.php"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Computer Science": "https://www.stonybrook.edu/undergraduate-admissions/programs/computer-science.html",
+        "Linguistics": "https://www.stonybrook.edu/undergraduate-admissions/programs/linguistics.html",
+        "Mathematics": "https://www.stonybrook.edu/undergraduate-admissions/programs/mathematics.html",
+        "Philosophy": "https://www.stonybrook.edu/undergraduate-admissions/programs/philosophy.html",
+        "Political Science": "https://www.stonybrook.edu/undergraduate-admissions/programs/political-science.html"
+      }
     }
   },
   "141": {
@@ -8850,7 +9024,15 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://www.luc.edu/nursing/academics/degreeprograms/undergraduateprogram/four-yearbsn/"
+        "Nursing": "https://www.luc.edu/nursing/academics/degreeprograms/undergraduateprogram/four-yearbsn/",
+        "Anthropology": "https://www.luc.edu/anthropology/academics.shtml",
+        "Chemistry": "https://www.luc.edu/chemistry/undergraduate_program.shtml",
+        "History": "https://www.luc.edu/history/historymajor/",
+        "Philosophy": "https://www.luc.edu/philosophy/ba.shtml",
+        "Physics": "https://www.luc.edu/physics/bs_physics.shtml",
+        "Political Science": "https://www.luc.edu/politicalscience/undergraduate.shtml",
+        "Psychology": "https://www.luc.edu/psychology/",
+        "Sociology": "https://www.luc.edu/sociology/academics/undergraduateprograms/ba-sociology/"
       }
     }
   },
@@ -8928,7 +9110,8 @@
       "year": "2026/27",
       "amount": 63720,
       "currency": "USD",
-      "fees": "https://www.du.edu/admission-aid/undergraduate/international-applicants/tuition"
+      "fees": "https://www.du.edu/admission-aid/undergraduate/international-applicants/tuition",
+      "internationalRate": true
     }
   },
   "152": {
@@ -9198,6 +9381,12 @@
       "unitid": "228787",
       "aidOffice": "https://finaid.utdallas.edu/",
       "fees": "https://bursar.utdallas.edu/tuition/tuition-rates/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "History": "https://academics.utdallas.edu/fact-sheets/bass/phd-in-history/",
+        "Philosophy": "https://academics.utdallas.edu/fact-sheets/bass/ba-philosophy/"
+      }
     }
   },
   "155": {
@@ -9963,7 +10152,18 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://www.jmu.edu/academics/undergraduate/majors/nursing.shtml"
+        "Nursing": "https://www.jmu.edu/academics/undergraduate/majors/nursing.shtml",
+        "Anthropology": "https://www.jmu.edu/academics/undergraduate/majors/anthropology.shtml",
+        "Biology": "https://www.jmu.edu/academics/undergraduate/majors/biology.shtml",
+        "Chemistry": "https://www.jmu.edu/academics/undergraduate/majors/chemistry.shtml",
+        "Computer Science": "https://www.jmu.edu/academics/undergraduate/majors/computer-science.shtml",
+        "Economics": "https://www.jmu.edu/academics/undergraduate/majors/economics.shtml",
+        "History": "https://www.jmu.edu/academics/undergraduate/majors/history.shtml",
+        "Mathematics": "https://www.jmu.edu/academics/undergraduate/majors/mathematics.shtml",
+        "Physics": "https://www.jmu.edu/academics/undergraduate/majors/physics.shtml",
+        "Political Science": "https://www.jmu.edu/academics/undergraduate/majors/political-science.shtml",
+        "Psychology": "https://www.jmu.edu/academics/undergraduate/majors/psychology.shtml",
+        "Sociology": "https://www.jmu.edu/academics/undergraduate/majors/sociology.shtml"
       }
     }
   },
@@ -11453,7 +11653,12 @@
       "ipedsYear": "2024/25",
       "unitid": "110662",
       "aidOffice": "https://financialaid.ucla.edu/",
-      "fees": "https://financialaid.ucla.edu/go/coa"
+      "fees": "https://financialaid.ucla.edu/go/coa",
+      "amount": 55700,
+      "year": "2026/27",
+      "currency": "USD",
+      "includesFees": true,
+      "nonresident": true
     }
   },
   "209": {
@@ -11762,7 +11967,12 @@
       "ipedsYear": "2024/25",
       "unitid": "110714",
       "aidOffice": "https://financialaid.ucsc.edu/",
-      "fees": "https://financialaid.ucsc.edu/managing-aid/budget-cost-to-attend/"
+      "fees": "https://financialaid.ucsc.edu/managing-aid/budget-cost-to-attend/",
+      "amount": 56709,
+      "year": "2026/27",
+      "currency": "USD",
+      "includesFees": true,
+      "nonresident": true
     }
   },
   "213": {
@@ -11991,6 +12201,18 @@
       "unitid": "164924",
       "aidOffice": "https://www.bc.edu/bc-web/offices/student-services/financial-aid.html",
       "fees": "https://www.bc.edu/bc-web/admission/apply/international.html"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Biology": "https://www.bc.edu/content/bc-web/schools/mcas/departments/biology/undergraduate/major.html",
+        "Chemistry": "https://www.bc.edu/content/bc-web/schools/mcas/departments/chemistry/academics/undergraduate/major.html",
+        "Computer Science": "https://www.bc.edu/content/bc-web/schools/mcas/departments/computer-science/academics/programs.html",
+        "History": "https://www.bc.edu/content/bc-web/schools/mcas/departments/history/undergraduate/major.html",
+        "Philosophy": "https://www.bc.edu/content/bc-web/schools/mcas/departments/philosophy/undergraduate.html",
+        "Physics": "https://www.bc.edu/content/bc-web/schools/mcas/departments/physics/undergraduate.html",
+        "Political Science": "https://www.bc.edu/content/bc-web/schools/mcas/departments/political-science/undergraduate.html",
+        "Psychology": "https://www.bc.edu/content/bc-web/schools/mcas/departments/psychology/undergraduate/psychology-majors.html"
+      }
     }
   },
   "216": {
@@ -12155,6 +12377,23 @@
       "unitid": "213543",
       "aidOffice": "https://www.lehigh.edu/financialaid",
       "fees": "https://catalog.lehigh.edu/informationofgeneralinterest/costofattendance/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/anthropology",
+        "Architecture": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/architecture",
+        "Biology": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/biology",
+        "Chemistry": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/chemistry",
+        "Civil Engineering": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/civil-engineering",
+        "Economics": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/economics-college-of-business",
+        "Mathematics": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/mathematics",
+        "Mechanical Engineering": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/mechanical-engineering",
+        "Neuroscience": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/neuroscience",
+        "Philosophy": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/philosophy",
+        "Physics": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/physics",
+        "Psychology": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/psychology",
+        "Sociology": "https://www2.lehigh.edu/academics/undergraduate-studies/degree-programs/sociology"
+      }
     }
   },
   "218": {
@@ -12399,6 +12638,13 @@
         "reason": "Prior degree or RN required",
         "url": "https://nursing.iastate.edu/admission-requirements-absn"
       }
+    },
+    "programUrls": {
+      "bachelor": {
+        "Economics": "https://www.econ.iastate.edu/economics",
+        "History": "https://history.iastate.edu/",
+        "Sociology": "https://soc-cj.iastate.edu/"
+      }
     }
   },
   "221": {
@@ -12458,6 +12704,22 @@
       "year": "2026/27",
       "amount": 64956,
       "currency": "USD"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.scu.edu/cas/anthropology/",
+        "Biology": "https://www.scu.edu/cas/biology/",
+        "Chemistry": "https://www.scu.edu/cas/chemistry/",
+        "Economics": "https://www.scu.edu/business/economics/",
+        "History": "https://www.scu.edu/cas/history/",
+        "Mathematics": "https://www.scu.edu/cas/mathcs/",
+        "Neuroscience": "https://www.scu.edu/cas/neuroscience/",
+        "Philosophy": "https://www.scu.edu/cas/philosophy/",
+        "Physics": "https://www.scu.edu/cas/physics-and-engineering-physics/",
+        "Political Science": "https://www.scu.edu/cas/political-science/",
+        "Psychology": "https://www.scu.edu/cas/psychology/",
+        "Sociology": "https://www.scu.edu/cas/sociology/"
+      }
     }
   },
   "222": {
@@ -12860,6 +13122,25 @@
       "unitid": "121345",
       "aidOffice": "https://www.pomona.edu/financial-aid",
       "fees": "https://www.pomona.edu/financial-aid/cost-attendance"
+    },
+    "aid": {
+      "scope": "international",
+      "url": "https://www.pomona.edu/admissions/apply/international-applicants",
+      "coverage": "demonstrated_need"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.pomona.edu/academics/majors/anthropology",
+        "Biology": "https://www.pomona.edu/academics/majors/biology",
+        "Chemistry": "https://www.pomona.edu/academics/majors/chemistry",
+        "Computer Science": "https://www.pomona.edu/academics/majors/computer-science",
+        "Economics": "https://www.pomona.edu/academics/majors/economics",
+        "History": "https://www.pomona.edu/academics/majors/history",
+        "Linguistics": "https://www.pomona.edu/academics/majors/linguistics-cognitive-science",
+        "Neuroscience": "https://www.pomona.edu/academics/majors/neuroscience",
+        "Philosophy": "https://www.pomona.edu/academics/majors/philosophy",
+        "Sociology": "https://www.pomona.edu/academics/majors/sociology"
+      }
     }
   },
   "227": {
@@ -14133,7 +14414,8 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://www.villanova.edu/university/nursing/academic-programs/undergraduate/traditional-bsn.html"
+        "Nursing": "https://www.villanova.edu/university/nursing/academic-programs/undergraduate/traditional-bsn.html",
+        "Economics": "https://www.villanova.edu/university/business/academics/undergraduate-programs/degrees/economics.html"
       }
     }
   },
@@ -14305,6 +14587,20 @@
       "unitid": "110671",
       "aidOffice": "https://financialaid.ucr.edu/",
       "fees": "https://cs.ucr.edu/~cshelton/catalog/2026-27/sections/fees-and-expenses.html"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://anthropology.ucr.edu/majors",
+        "Biology": "https://cnas.ucr.edu/academics/undergraduate-majors/biology",
+        "Chemistry": "https://cnas.ucr.edu/academics/undergraduate-majors/chemistry",
+        "Computer Science": "https://www1.cs.ucr.edu/programs/undergraduate/computer-science",
+        "Economics": "https://economics.ucr.edu/undergraduate-program/",
+        "Electrical Engineering": "https://www.ece.ucr.edu/undergraduate-program",
+        "Linguistics": "https://complitlang.ucr.edu/undergraduate/linguistics/",
+        "Mathematics": "https://cnas.ucr.edu/academics/undergraduate-majors/mathematics",
+        "Philosophy": "https://philosophy.ucr.edu/undergraduate-program",
+        "Physics": "https://cnas.ucr.edu/academics/undergraduate-majors/physics"
+      }
     }
   },
   "335": {
@@ -14375,7 +14671,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.colgate.edu/admission-aid/financial-aid/apply-aid"
+      "url": "https://www.colgate.edu/admission-aid/apply/international-applicants",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 70306,
@@ -14441,6 +14738,20 @@
       "amount": 72600,
       "currency": "USD",
       "fees": "https://www.bucknell.edu/admissions-aid/tuition-fees-financial-aid/apply-financial-aid/financial-aid-international-students"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Biology": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/biology",
+        "Economics": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/economics",
+        "Electrical Engineering": "https://www.bucknell.edu/college-engineering/academic-departments/electrical-computer-engineering",
+        "History": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/history",
+        "Linguistics": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/languages-cultures-linguistics/linguistics",
+        "Mechanical Engineering": "https://www.bucknell.edu/college-engineering/academic-departments/mechanical-engineering",
+        "Neuroscience": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/neuroscience-program",
+        "Philosophy": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/philosophy",
+        "Physics": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/physics-astronomy",
+        "Sociology": "https://www.bucknell.edu/academics/college-arts-sciences/academic-departments-programs/sociology-anthropology"
+      }
     }
   },
   "338": {
@@ -14504,7 +14815,16 @@
     },
     "programUrls": {
       "bachelor": {
-        "Computer Science": "https://www.grinnell.edu/academics/majors-concentrations/computer-science"
+        "Computer Science": "https://www.grinnell.edu/academics/majors-concentrations/computer-science",
+        "Anthropology": "https://www.grinnell.edu/academics/majors-concentrations/anthropology",
+        "Biology": "https://www.grinnell.edu/academics/majors-concentrations/biology",
+        "Chemistry": "https://www.grinnell.edu/academics/majors-concentrations/chemistry",
+        "Economics": "https://www.grinnell.edu/academics/majors-concentrations/economics",
+        "History": "https://www.grinnell.edu/academics/majors-concentrations/history",
+        "Philosophy": "https://www.grinnell.edu/academics/majors-concentrations/philosophy",
+        "Physics": "https://www.grinnell.edu/academics/majors-concentrations/physics-astronomy",
+        "Political Science": "https://www.grinnell.edu/academics/majors-concentrations/political-science",
+        "Sociology": "https://www.grinnell.edu/academics/majors-concentrations/sociology"
       }
     }
   },
@@ -14537,6 +14857,14 @@
       "amount": 76420,
       "currency": "USD",
       "fees": "https://www.davidson.edu/admission-and-financial-aid/cost-attendance"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Biology": "https://www.davidson.edu/academic-departments/biology/major",
+        "Chemistry": "https://www.davidson.edu/academic-departments/chemistry/major",
+        "Political Science": "https://www.davidson.edu/academic-departments/political-science/major",
+        "Sociology": "https://www.davidson.edu/academic-departments/sociology/major"
+      }
     }
   },
   "341": {
@@ -14633,7 +14961,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.hamilton.edu/admission/finaid/international"
+      "url": "https://www.hamilton.edu/admission/finaid/international",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 68960,
@@ -14680,7 +15009,8 @@
       "year": "2026/27",
       "amount": 59772,
       "currency": "USD",
-      "fees": "https://www.rose-hulman.edu/admissions-and-aid/tuition-and-fees.html"
+      "fees": "https://www.rose-hulman.edu/admissions-and-aid/tuition-and-fees.html",
+      "includesFees": true
     }
   },
   "345": {
@@ -14771,7 +15101,10 @@
       "ipedsYear": "2024/25",
       "unitid": "121150",
       "aidOffice": "https://www.pepperdine.edu/admission/financialaid",
-      "fees": "https://admission.pepperdine.edu/affordability/financial-aid/costs/"
+      "fees": "https://admission.pepperdine.edu/affordability/financial-aid/costs/",
+      "amount": 74370,
+      "year": "2026/27",
+      "currency": "USD"
     }
   },
   "347": {
@@ -15551,14 +15884,18 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.brynmawr.edu/admissions-aid/tuition-financial-aid/international-first-year-applicants"
+      "url": "https://www.brynmawr.edu/admissions-aid/apply/international-students",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 65920,
       "ipedsYear": "2024/25",
       "unitid": "211273",
       "aidOffice": "https://www.brynmawr.edu/admissions-aid",
-      "fees": "https://www.brynmawr.edu/admissions-aid/tuition-financial-aid/tuition-fees-costs"
+      "fees": "https://www.brynmawr.edu/admissions-aid/tuition-financial-aid/tuition-fees-costs",
+      "amount": 71290,
+      "year": "2026/27",
+      "currency": "USD"
     }
   },
   "407": {
@@ -15686,6 +16023,23 @@
       "amount": 70460,
       "currency": "USD",
       "fees": "https://new.smith.edu/about-smith/smith-glance"
+    },
+    "aid": {
+      "scope": "international",
+      "url": "https://www.smith.edu/admission-aid/tuition-aid-applicants/international-applicants",
+      "coverage": "demonstrated_need"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.smith.edu/academics/departments-programs-courses/anthropology",
+        "Chemistry": "https://www.smith.edu/academics/departments-programs-courses/chemistry",
+        "Economics": "https://www.smith.edu/academics/departments-programs-courses/economics",
+        "History": "https://www.smith.edu/academics/departments-programs-courses/history",
+        "Neuroscience": "https://www.smith.edu/academics/departments-programs-courses/neuroscience",
+        "Philosophy": "https://www.smith.edu/academics/departments-programs-courses/philosophy",
+        "Physics": "https://www.smith.edu/academics/departments-programs-courses/physics",
+        "Sociology": "https://www.smith.edu/academics/departments-programs-courses/sociology"
+      }
     }
   },
   "410": {
@@ -15717,6 +16071,19 @@
       "amount": 72570,
       "currency": "USD",
       "fees": "https://www.wellesley.edu/admission-aid/student-financial-services/tuition-cost"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.wellesley.edu/academics/department/anthropology",
+        "Chemistry": "https://www.wellesley.edu/academics/department/chemistry",
+        "Computer Science": "https://www.wellesley.edu/academics/department/computer-science",
+        "Economics": "https://www.wellesley.edu/academics/department/economics",
+        "History": "https://www.wellesley.edu/academics/department/history",
+        "Neuroscience": "https://www.wellesley.edu/academics/department/neuroscience",
+        "Philosophy": "https://www.wellesley.edu/academics/department/philosophy",
+        "Political Science": "https://www.wellesley.edu/academics/department/political-science",
+        "Sociology": "https://www.wellesley.edu/academics/department/sociology"
+      }
     }
   },
   "411": {
@@ -15772,7 +16139,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.macalester.edu/financial-aid/faq/internationalstudents/"
+      "url": "https://www.macalester.edu/admissions/international/faq/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 68104,
@@ -15805,7 +16173,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.oberlin.edu/admissions-and-aid/arts-and-sciences/first-year-applicants"
+      "url": "https://www.oberlin.edu/admissions-and-aid/arts-and-sciences/first-year-applicants",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 67366,
@@ -15881,6 +16250,15 @@
       "amount": 68692,
       "currency": "USD",
       "fees": "https://www.whitman.edu/admission-and-aid/financial-aid-and-costs/how-much-does-whitman-cost"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Anthropology": "https://www.whitman.edu/academics/majors-and-programs/anthropology",
+        "Biology": "https://www.whitman.edu/academics/majors-and-programs/biology",
+        "Philosophy": "https://www.whitman.edu/academics/majors-and-programs/philosophy",
+        "Physics": "https://www.whitman.edu/academics/majors-and-programs/physics",
+        "Sociology": "https://www.whitman.edu/academics/majors-and-programs/sociology"
+      }
     }
   },
   "416": {
@@ -16427,7 +16805,14 @@
     },
     "programUrls": {
       "bachelor": {
-        "Nursing": "https://www.usu.edu/degrees-majors/nursing_bsn"
+        "Nursing": "https://www.usu.edu/degrees-majors/nursing_bsn",
+        "Chemistry": "https://www.usu.edu/degrees-majors/chemistry_ba_bs",
+        "Civil Engineering": "https://www.usu.edu/degrees-majors/civil-engineering_bs",
+        "Economics": "https://www.usu.edu/degrees-majors/economics_bs_ba",
+        "Electrical Engineering": "https://www.usu.edu/degrees-majors/electrical-engineering_bs",
+        "History": "https://www.usu.edu/degrees-majors/history_ba_bs",
+        "Psychology": "https://www.usu.edu/degrees-majors/psychology_bs_ba",
+        "Sociology": "https://www.usu.edu/degrees-majors/sociology_bs_ba"
       }
     }
   },
@@ -16648,6 +17033,16 @@
       "unitid": "141060",
       "aidOffice": "https://www.spelman.edu/financial-aid/index.html",
       "fees": "https://www.spelman.edu/student-account-center/tuition-fees.html"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Biology": "https://www.spelman.edu/academics/biology/index.html",
+        "History": "https://www.spelman.edu/academics/history/history-major.html",
+        "Mathematics": "https://www.spelman.edu/academics/mathematics/mathematics-major.html",
+        "Philosophy": "https://www.spelman.edu/academics/philosophy-and-religious-studies/philosophy-major.html",
+        "Political Science": "https://www.spelman.edu/academics/political-science/index.html",
+        "Psychology": "https://www.spelman.edu/academics/psychology/major.html"
+      }
     }
   },
   "429": {

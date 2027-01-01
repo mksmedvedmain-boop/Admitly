@@ -30,7 +30,8 @@ def check():
         assert rows and len({row["id"] for row in rows}) == len(rows)
         try:
             with TestClient(main.app) as client:
-                full_need = {1, 27, 28, 29, 130, 132, 134, 145, 201, 202, 203, 204, 205, 213, 339}
+                full_need = {1, 27, 28, 29, 130, 132, 134, 145, 201, 202, 203, 204, 205, 213, 339,
+                             33, 34, 128, 129, 131, 226, 336, 343, 406, 409, 412, 413}
 
                 def deck(major, budget, **options):
                     profile = dict(major=major, majors=[major], budget=budget, **options)
@@ -56,10 +57,14 @@ def check():
                 assert low[202]["cost"] == 97985 and low[205]["cost"] == 99994
                 assert low[132]["cost"] == 97386 and low[339]["cost"] == 93338
                 assert low[132]["programSources"]["Computer Science"].startswith("https://www.middlebury.edu/")
+                assert low[34]["cost"] == 97309
+                linguistics = {r["id"]: r for r in deck("Linguistics", 5000, **aid)}
+                assert 373 not in linguistics and 34 in linguistics
+                assert linguistics[34]["programSources"]["Linguistics"].startswith("https://ga.rice.edu/")
                 assert 20 not in low
                 assert not full_need.intersection(r["id"] for r in deck("Computer Science", 5000, needsAid=False))
                 assert not deck("Computer Science", 5000, degreeLevel="master", **aid)
-                assert 220 not in {r["id"] for r in deck("Nursing", 120000)}
+                assert {33, 220}.isdisjoint(r["id"] for r in deck("Nursing", 120000))
                 nurses = deck("Nursing", 120000, **aid)
                 assert nurses and all(r["fundingUrl"].startswith("https://") for r in nurses)
                 assert not deck("Nursing", 120000, needsAid=True)
