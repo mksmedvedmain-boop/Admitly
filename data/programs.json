@@ -64,7 +64,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://sfs.mit.edu/undergraduate-students/apply-for-aid/international/"
+      "url": "https://sfs.mit.edu/undergraduate-students/apply-for-aid/international/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 62396,
@@ -258,6 +259,11 @@
       "amount": 66312,
       "currency": "USD",
       "fees": "https://admissions.miami.edu/undergraduate/financial-aid/cost-of-attendance/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://bulletin.miami.edu/undergraduate-academic-programs/nursing-health-studies/nursing/traditional-bsn/"
+      }
     }
   },
   "4": {
@@ -1191,7 +1197,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.admissions.caltech.edu/apply/first-year-applicants/international-applicants"
+      "url": "https://www.admissions.caltech.edu/apply/first-year-applicants/international-applicants",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 65898,
@@ -1285,7 +1292,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://finaid.cornell.edu/frequently-asked-questions-about-international-financial-aid"
+      "url": "https://finaid.cornell.edu/frequently-asked-questions-about-international-financial-aid",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 69314,
@@ -1363,7 +1371,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://admission.princeton.edu/apply/international-students"
+      "url": "https://admission.princeton.edu/apply/international-students",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 62688,
@@ -1471,7 +1480,10 @@
       "ipedsYear": "2024/25",
       "unitid": "190150",
       "aidOffice": "https://sfs.columbia.edu/",
-      "fees": "https://bulletin.columbia.edu/columbia-college/fees-expenses-financial-aid/"
+      "fees": "https://bulletin.columbia.edu/columbia-college/fees-expenses-financial-aid/",
+      "year": "2026/27",
+      "amount": 72800,
+      "currency": "USD"
     }
   },
   "31": {
@@ -2799,6 +2811,11 @@
       "unitid": "134130",
       "aidOffice": "https://www.sfa.ufl.edu/",
       "fees": "https://www.sfa.ufl.edu/cost/undergraduate-costs/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://catalog.ufl.edu/UGRD/colleges-schools/UGNUR/NSG_BSN/"
+      }
     }
   },
   "55": {
@@ -3560,6 +3577,11 @@
       "unitid": "234076",
       "aidOffice": "https://sfs.virginia.edu/",
       "fees": "https://sfs.virginia.edu/financial-aid-new-applicants/financial-aid-basics/estimated-undergraduate-cost-attendance-2026-2027"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://nursing.virginia.edu/academics/bsn/"
+      }
     }
   },
   "63": {
@@ -4189,7 +4211,7 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://case.edu/admission/cost-and-aid/scholarships"
+      "url": "https://case.edu/financialaid/undergraduates/international-students"
     },
     "reference": {
       "ipedsTuition": 66608,
@@ -4197,6 +4219,11 @@
       "unitid": "201645",
       "aidOffice": "https://financialaid.case.edu/",
       "fees": "https://case.edu/financialaid/undergraduates/cost-undergraduate-attendance"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://case.edu/nursing/programs/bsn"
+      }
     }
   },
   "70": {
@@ -5228,6 +5255,11 @@
       "unitid": "153658",
       "aidOffice": "https://financialaid.uiowa.edu/",
       "fees": "https://uiowa.edu/admissions/undergraduate-admissions"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://admissions.uiowa.edu/academics/nursing"
+      }
     }
   },
   "83": {
@@ -5778,6 +5810,11 @@
       "unitid": "100858",
       "aidOffice": "https://www.auburn.edu/enrollment/financial-aid/index.php",
       "fees": "https://ir.auburn.edu/factbook/tuition-and-fees/semester-tuitions-and-fees.php"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://bulletin.auburn.edu/undergraduate/schoolofnursing/nursingtraditional_major/"
+      }
     }
   },
   "89": {
@@ -7212,7 +7249,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://offices.vassar.edu/international-services/faq/prospective-student-faq/"
+      "url": "https://offices.vassar.edu/international-services/faq/prospective-student-faq/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 71030,
@@ -7287,6 +7325,16 @@
       "amount": 72924,
       "currency": "USD",
       "fees": "https://www.middlebury.edu/student-financial-services/tuition-fees-and-payment/tuition-and-fees"
+    },
+    "aid": {
+      "scope": "international",
+      "url": "https://www.middlebury.edu/student-financial-services/affording-middlebury",
+      "coverage": "demonstrated_need"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Computer Science": "https://www.middlebury.edu/college/academics/computer-science"
+      }
     }
   },
   "133": {
@@ -7437,7 +7485,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://admissions.tufts.edu/tuition-and-aid/applying-for-aid/international-student-aid/"
+      "url": "https://admissions.tufts.edu/tuition-and-aid/applying-for-aid/international-student-aid/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 70704,
@@ -8396,7 +8445,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://financialaid.washu.edu/how-aid-works/common-questions/"
+      "url": "https://financialaid.washu.edu/how-aid-works/common-questions/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 65790,
@@ -8797,6 +8847,11 @@
         "usd": 58180
       },
       "fees": "https://www.luc.edu/undergrad/tuitionscholarshipsandaid/tuitionandfees/"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://www.luc.edu/nursing/academics/degreeprograms/undergraduateprogram/four-yearbsn/"
+      }
     }
   },
   "151": {
@@ -9905,6 +9960,11 @@
       "amount": 31604,
       "currency": "USD",
       "fees": "https://www.jmu.edu/financialaid/learn/cost-of-attendance-undergrad.shtml"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://www.jmu.edu/academics/undergraduate/majors/nursing.shtml"
+      }
     }
   },
   "165": {
@@ -10785,7 +10845,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://college.harvard.edu/guides/understanding-your-financial-aid-award-international-students"
+      "url": "https://college.harvard.edu/financial-aid/how-aid-works",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 61676,
@@ -10881,14 +10942,18 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://finaid.yale.edu/policies"
+      "url": "https://admissions.yale.edu/international",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 67250,
       "ipedsYear": "2024/25",
       "unitid": "130794",
       "aidOffice": "https://finaid.yale.edu/",
-      "fees": "https://finaid.yale.edu/coa"
+      "fees": "https://finaid.yale.edu/coa",
+      "year": "2026/27",
+      "amount": 72500,
+      "currency": "USD"
     }
   },
   "203": {
@@ -10974,14 +11039,24 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://admissions.upenn.edu/affording-penn/international-aid"
+      "url": "https://admissions.upenn.edu/affording-penn/international-aid",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 68686,
       "ipedsYear": "2024/25",
       "unitid": "215062",
       "aidOffice": "https://www.srfs.upenn.edu/",
-      "fees": "https://srfs.upenn.edu/costs-budgeting/undergraduate-cost-attendance"
+      "fees": "https://srfs.upenn.edu/costs-budgeting/undergraduate-cost-attendance",
+      "year": "2026/27",
+      "amount": 65670,
+      "currency": "USD",
+      "nursingBooksExtra": 330
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://catalog.upenn.edu/undergraduate/programs/nursing-bsn/"
+      }
     }
   },
   "204": {
@@ -11066,7 +11141,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://apply.jhu.edu/tuition-aid/common-financial-aid-questions/"
+      "url": "https://apply.jhu.edu/tuition-aid/common-financial-aid-questions/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 65230,
@@ -11151,14 +11227,18 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://admission.brown.edu/international/financial-aid"
+      "url": "https://admission.brown.edu/international/financial-aid",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 71412,
       "ipedsYear": "2024/25",
       "unitid": "217156",
       "aidOffice": "https://finaid.brown.edu/",
-      "fees": "https://www.brown.edu/news/2026-02-09/fy27-tuition-fees-salaries"
+      "fees": "https://finaid.brown.edu/estimate-cost-aid/cost",
+      "year": "2026/27",
+      "amount": 74568,
+      "currency": "USD"
     }
   },
   "206": {
@@ -11759,7 +11839,8 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://admissions.nd.edu/information-for/international-applicants/international-faqs/"
+      "url": "https://admissions.nd.edu/information-for/international-applicants/international-faqs/",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 65025,
@@ -12247,7 +12328,6 @@
       "Sociology": "45.1101",
       "Graphic Design": "50.0409",
       "Music": "50.0901",
-      "Nursing": "51.3801",
       "Business Administration": "52.0201",
       "Accounting": "52.0301",
       "Entrepreneurship": "52.0701",
@@ -12313,6 +12393,12 @@
       "unitid": "153603",
       "aidOffice": "https://www.financialaid.iastate.edu/",
       "fees": "https://isso.dso.iastate.edu/resources/students_scholars/expense-worksheet/undergraduate-expenses"
+    },
+    "restrictedPrograms": {
+      "Nursing": {
+        "reason": "Prior degree or RN required",
+        "url": "https://nursing.iastate.edu/admission-requirements-absn"
+      }
     }
   },
   "221": {
@@ -12368,7 +12454,10 @@
       "ipedsYear": "2024/25",
       "unitid": "122931",
       "aidOffice": "https://www.scu.edu/financialaid",
-      "fees": "https://www.scu.edu/financialaid/cost-of-attendance/"
+      "fees": "https://www.scu.edu/financialaid/cost-of-attendance/",
+      "year": "2026/27",
+      "amount": 64956,
+      "currency": "USD"
     }
   },
   "222": {
@@ -14030,7 +14119,7 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.villanova.edu/university/student-life/intl/info.html"
+      "url": "https://www.villanova.edu/university/office-of-financial-assistance/financial-aid-process/international-students.html"
     },
     "reference": {
       "ipedsTuition": 67776,
@@ -14041,6 +14130,11 @@
       "amount": 72990,
       "currency": "USD",
       "fees": "https://www.villanova.edu/university/office-of-financial-assistance/financial-aid-process/cost-of-attendance.html"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://www.villanova.edu/university/nursing/academic-programs/undergraduate/traditional-bsn.html"
+      }
     }
   },
   "333": {
@@ -14371,7 +14465,11 @@
       "ipedsTuition": 68892,
       "ipedsYear": "2024/25",
       "unitid": "173258",
-      "aidOffice": "https://www.carleton.edu/financial-aid/"
+      "aidOffice": "https://www.carleton.edu/financial-aid/",
+      "year": "2026/27",
+      "amount": 75186,
+      "currency": "USD",
+      "fees": "https://www.carleton.edu/financial-aid/cost/"
     }
   },
   "339": {
@@ -14391,14 +14489,23 @@
     },
     "aid": {
       "scope": "international",
-      "url": "https://www.grinnell.edu/admission/apply/first-year/requirements"
+      "url": "https://www.grinnell.edu/admission/apply/first-year/requirements",
+      "coverage": "demonstrated_need"
     },
     "reference": {
       "ipedsTuition": 68106,
       "ipedsYear": "2024/25",
       "unitid": "153384",
       "aidOffice": "https://www.grinnell.edu/admission/financial-aid",
-      "fees": "https://www.grinnell.edu/admission/financial-aid/cost-attendance"
+      "fees": "https://www.grinnell.edu/admission/financial-aid/cost-attendance",
+      "amount": 73582,
+      "year": "2026/27",
+      "currency": "USD"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Computer Science": "https://www.grinnell.edu/academics/majors-concentrations/computer-science"
+      }
     }
   },
   "340": {
@@ -15382,7 +15489,10 @@
       "ipedsYear": "2024/25",
       "unitid": "164580",
       "aidOffice": "https://www.babson.edu/admission/tuition-and-financial-aid/",
-      "fees": "https://www.babson.edu/undergraduate/tuition-and-financial-aid/tuition-and-expenses/"
+      "fees": "https://www.babson.edu/undergraduate/tuition-and-financial-aid/tuition-and-expenses/",
+      "amount": 60288,
+      "year": "2026/27",
+      "currency": "USD"
     }
   },
   "405": {
@@ -16314,6 +16424,11 @@
       "unitid": "230728",
       "aidOffice": "https://www.usu.edu/financial-support/",
       "fees": "https://catalog.usu.edu/pages/SQftPSs2oFWjW6XABGSd"
+    },
+    "programUrls": {
+      "bachelor": {
+        "Nursing": "https://www.usu.edu/degrees-majors/nursing_bsn"
+      }
     }
   },
   "425": {

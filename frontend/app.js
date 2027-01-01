@@ -1508,11 +1508,12 @@ function mainDir(u, p) {
 function costInfo(u, p) {
   const d = uniData(u);
   let tuition = d?.tuition ?? Math.max(0,(u.cost || 0) - (d?.living || 0));
-  const living = d?.living ?? Math.max(0,(u.cost || 0) - tuition);
+  let living = d?.living ?? Math.max(0,(u.cost || 0) - tuition);
   const ref = UNI_REFERENCES[u.id] || {};
   const selected = p.majors?.length ? p.majors : [p.major];
   const nursing = ref.nursing && p.degreeLevel==='bachelor' && p.homeCountry && p.homeCountry!==u.country && selected.includes('Nursing') ? ref.nursing : null;
   if(nursing) tuition=Math.max(tuition,nursing.usd);
+  if(p.degreeLevel==='bachelor' && selected.includes('Nursing')) living+=ref.nursingBooksExtra || 0;
   const total = tuition + living, budget = Math.max(0,p.budget || 0);
   const domestic = !!p.homeCountry && p.homeCountry === u.country;
   const undergraduate = p.degreeLevel === 'bachelor';
@@ -2068,7 +2069,9 @@ function awardScenario(u) {
   const c=costInfo(u,p);
   if(!c.gap) return '';
   if(u.id===3) return isRu()?'Stamps · $0 по смете при победе в конкурсе':'Stamps · $0 within covered costs if awarded';
-  if(u.id===203) return (isRu()?'Penn · нужна помощь от ':'Penn · aid needed from ')+fmtMoney(c.gap)+(isRu()?' в год. Взнос определит вуз':' per year. Penn determines your share');
+  if(UNI_REFERENCES[u.id]?.grant?.coverage==='demonstrated_need'){
+    return (isRu()?'Нужно от ':'Aid needed: ')+fmtMoney(c.gap)+(isRu()?' в год · сумму определит вуз':'/year · school determines award');
+  }
   if(u.id===20 && c.living<=p.budget) return (isRu()?'KAIST · при покрытии обучения останется ':'KAIST · with tuition covered, remaining ')+fmtMoney(c.living)+(isRu()?'/год':'/year');
   return '';
 }
@@ -2084,6 +2087,9 @@ function budgetText(c,ru) {
   return ru ? 'По оценке каталога хватает без помощи. Проверь сборы, страховку и дорогу.' : 'Within budget before aid. Check fees, insurance and travel.';
 }
 function fundingText(u,c,ru) {
+  if(u.fundingUrl && UNI_REFERENCES[u.id]?.grant?.coverage==='demonstrated_need'){
+    return ru?'Подай заявку на помощь в срок. Вуз сам определяет потребность по доходам и имуществу семьи. В пакет могут входить работа или заём. Точный остаток станет известен после решения вуза.':'Apply for aid by the deadline. The university calculates need from family finances. Work or loans may be included. Your final cost depends on the award.';
+  }
   const notes={
     4:['Иностранцы могут участвовать в конкурсе при подаче в срок. Стипендия не покрывает все расходы.','International applicants can compete by applying on time. Awards do not cover all costs.'],
     20:['Международная стипендия KAIST может покрыть восемь семестров обучения. Отметь её в заявке. После первого курса нужен GPA выше 2,7 из 4,3.','International applicants can request eight semesters of tuition coverage. Maintain a GPA above 2.7/4.3 after the first year.'],
@@ -2584,7 +2590,8 @@ function onSimSliderChange(uniId) {
 function eligibleForDeck(u) {
   const p = state.profile;
   const majors = p.majors?.length ? p.majors : [p.major];
-  return u.cost>0 && (u.cost<=p.budget || !!awardScenario(u)) && (!p.needsAid || !!u.fundingUrl)
+  const {total}=costInfo(u,p);
+  return total>0 && (total<=p.budget || !!awardScenario(u)) && (!p.needsAid || !!u.fundingUrl)
     && (!p.continents?.length || p.continents.includes(u.continent))
     && (!p.countries?.length || p.countries.includes(u.country))
     && majors.some(m=>u.programSources?.[m])
@@ -2592,7 +2599,7 @@ function eligibleForDeck(u) {
 }
 function deckCriteria(){
   const p=state.profile;
-  return JSON.stringify([p.degreeLevel,p.homeCountry,p.majors,p.major,p.needsAid]);
+  return JSON.stringify(['aid-13',p.degreeLevel,p.homeCountry,p.majors,p.major,p.needsAid]);
 }
 async function buildDeck() {
   const res = await apiFetchDeck(state.userId);
@@ -3649,6 +3656,25 @@ function paintSnowfield() {
   canvas.height = h;
   let seed = 719;
   const random = () => (seed = Math.imul(seed,1664525) + 1013904223 >>> 0) / 4294967296;
+  // Rasterize the full snowfield once. Thin gradient draws can leave
+  // vertical seams when mobile browsers composite the scaled canvas.
+  const ramp = document.createElement('canvas');
+  ramp.width = 1;
+  ramp.height = 512;
+  const brush = ramp.getContext('2d');
+  const light = brush.createLinearGradient(0,0,0,ramp.height);
+  light.addColorStop(0,'rgba(87,138,196,0)');
+  light.addColorStop(.29,'rgba(88,136,194,.29)');
+  light.addColorStop(.36,'rgba(99,148,204,.42)');
+  light.addColorStop(.39,'rgba(255,255,255,.96)');
+  light.addColorStop(.44,'rgba(249,253,255,.86)');
+  light.addColorStop(.62,'rgba(231,246,255,.58)');
+  light.addColorStop(1,'rgba(205,230,252,0)');
+  brush.fillStyle = light;
+  brush.fillRect(0,0,1,ramp.height);
+  const colors = brush.getImageData(0,0,1,ramp.height).data;
+  const field = ctx.createImageData(w,h);
+  const pixels = field.data;
   // Each wind-blown shelf fades sideways into the surrounding powder.
   // Its lee is cool and soft, while light catches just the upper lip.
   for (let n=0; n<16; n++) {
@@ -3665,19 +3691,24 @@ function paintSnowfield() {
       const weight = Math.min(1, (1-u)*1.6);
       const crest = y+rise*(.42*Math.sin(4*u+bend)+slope*u+.064*Math.sin(10*u+2*bend)+.009*Math.sin(29*u));
       const d = spread*(.7+.3*Math.cos(4*u-bend));
-      const light = ctx.createLinearGradient(0,crest-d,0,crest+d*1.6);
-      light.addColorStop(0,'rgba(87,138,196,0)');
-      light.addColorStop(.29,'rgba(88,136,194,.29)');
-      light.addColorStop(.36,'rgba(99,148,204,.42)');
-      light.addColorStop(.39,'rgba(255,255,255,.96)');
-      light.addColorStop(.44,'rgba(249,253,255,.86)');
-      light.addColorStop(.62,'rgba(231,246,255,.58)');
-      light.addColorStop(1,'rgba(205,230,252,0)');
-      ctx.globalAlpha = strength*weight*weight*(3-2*weight);
-      ctx.fillStyle = light;
-      ctx.fillRect(x,Math.floor(crest-d),1,Math.ceil(d*2.6)+2);
+      const opacity = strength*weight*weight*(3-2*weight);
+      const start = crest-d, length = d*2.6;
+      const end = Math.min(h,Math.ceil(start+length));
+      for(let row=Math.max(0,Math.ceil(start));row<end;row++){
+        const src = Math.floor((row-start)*ramp.height/length)*4;
+        const alpha = colors[src+3]*opacity;
+        if(!alpha) continue;
+        const dst = (row*w+x)*4;
+        const under = pixels[dst+3]*(1-alpha/255);
+        const total = alpha+under;
+        for(let c=0;c<3;c++){
+          pixels[dst+c]=(colors[src+c]*alpha+pixels[dst+c]*under)/total;
+        }
+        pixels[dst+3]=total;
+      }
     }
   }
+  ctx.putImageData(field,0,0);
   ctx.fillStyle='#fff';
   for(let i=0;i<w*4;i++){
     const x=random()*w,y=random()*h;
@@ -6405,7 +6436,9 @@ function renderDiscover() {
         <svg class="empty-illustration" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15c1 1 5 1 6 0"/></svg>
         <h3>${isRu()?'Новых совпадений нет':'No new matches'}</h3>
         <p>${isRu()?'Проверяем специальность, уровень, регион и полную стоимость года. Данные есть не для всех программ.':'We check the program, degree, location and full annual cost. Coverage is incomplete.'}
-        ${state.profile.needsAid ? (isRu()?'Для помощи нужны страна проживания и опубликованные условия.':'Aid requires a home country and published funding rules.') : ''}</p>
+        ${state.profile.needsAid ? (state.profile.degreeLevel!=='bachelor'
+          ? (isRu()?'Для этого уровня в каталоге пока нет проверенных условий помощи. Это не означает, что стипендий нет.':'Verified aid rules for this degree are not yet in the catalog. Scholarships may still be available.')
+          : (isRu()?'Для помощи нужны страна проживания и опубликованные условия. Варианты дороже бюджета показываем только при возможном покрытии разницы.':'Aid requires a home country and published rules. Above-budget options require potential coverage of the gap.')) : ''}</p>
         <button class="btn btn-ghost" onclick="editOnboardingProfile()">${isRu()?'Изменить критерии':'Edit preferences'}</button>
         <button class="btn btn-primary" onclick="go('matches')" style="margin-top:10px;">${t('view_matches')}</button>
         ${(state.swipeHistory || []).length ? `<button class="btn btn-ghost" onclick="undoSwipe()" style="margin-top:6px;">${ICONS.undo} ${state.lang === 'ru' ? 'Вернуть прошлую карточку' : 'Undo last swipe'}</button>` : ''}
@@ -6833,7 +6866,7 @@ function buildUniPdf(uniId) {
 </div>
 <h2>${ru ? 'Ключевые цифры' : 'Key numbers'}</h2>
 <div class="grid">
-  ${kv(ru ? 'Стоимость года (всё включено)' : 'Cost per year (all-in)', fmtMoney(u.cost))}
+  ${kv(ru ? 'Оценка расходов за год' : 'Estimated annual cost', fmtMoney(u.cost))}
   ${kv(ru ? 'GPA принятых (25–75 перцентиль)' : 'Admitted GPA (25th–75th)', u.gpa25 + ' – ' + u.gpa75)}
   ${kv(ru ? 'SAT принятых (25–75 перцентиль)' : 'Admitted SAT (25th–75th)', u.sat25 + ' – ' + u.sat75)}
   ${kv(ru ? 'Размер' : 'Size', esc(trvPdf('size', u.size)))}
@@ -7621,14 +7654,15 @@ function renderUniversityDetail() {
     const feeLink=rate.fees || (p.degreeLevel==='bachelor' ? reference.fees : null);
     const aidLink=u.fundingUrl || reference.aidOffice;
     const aidName = u.fundingUrl ? (ru?'Условия опубликованы':'Published funding rules') : fundingLabel('unknown');
-    const aidExplain = (awardScenario(u) ? awardScenario(u)+'. ' : '') + (u.id===203 && u.fundingUrl ? (ru?'Penn покрывает рассчитанную вузом потребность принятых получателей помощи. В пакет может входить работа.':'Penn meets demonstrated need for admitted aid recipients. Work-study may be included.') : fundingText(u, c, ru));
+    const scenario = awardScenario(u);
+    const aidExplain = (scenario ? scenario+'. ' : '') + fundingText(u,c,ru);
     const barMax = Math.max(c.total, p.budget, 1);
     tabContent = `
       <div class="info-block reveal">
         <h4>${ru ? 'Сколько стоит год учёбы' : 'Cost of one year'}</h4>
         <div class="cost-table">
           <div class="cost-row"><span>${ru ? 'Обучение по каталогу' : 'Catalog tuition'}</span><b>${money(c.tuition)}</b></div>
-          <div class="cost-row"><span>${ru ? 'Жильё, еда, транспорт' : 'Housing, food, transport'}</span><b>${money(c.living)}</b></div>
+          <div class="cost-row"><span>${ru ? 'Расходы помимо обучения' : 'Other annual costs'}</span><b>${money(c.living)}</b></div>
           <div class="cost-row total"><span>${ru ? 'Итого в год' : 'Total per year'}</span><b>${money(c.total)}</b></div>
 
 
