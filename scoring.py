@@ -114,7 +114,8 @@ def program_sources(u, p):
         if p.needs_aid and (major in grant.get("exclude", []) or major not in grant.get("only", [major])):
             continue
         if major in offerings:
-            result[major] = (f"https://nces.ed.gov/collegenavigator/?id={row['ipeds']}#programs"
+            direct = row.get("programUrls", {}).get(p.degree_level, {}).get(major)
+            result[major] = direct or (f"https://nces.ed.gov/collegenavigator/?id={row['ipeds']}#programs"
                              if "ipeds" in row else offerings[major])
     return result
 
@@ -138,7 +139,8 @@ def eligible_for_deck(u, p):
     c = cost_info(u, p)
     # Conditional alternatives only for documented undergraduate awards.
     funded = p.needs_aid and funding_url(u, p) and (
-        u.id in (3, 203) or (u.id == 20 and c["living"] <= p.budget))
+        _PROGRAMS[str(u.id)]["aid"].get("coverage") == "demonstrated_need"
+        or u.id == 3 or (u.id == 20 and c["living"] <= p.budget))
     return (0 < c["total"] and (c["total"] <= p.budget or funded)
             and (not p.continents or u.continent in p.continents)
             and (not p.countries or u.country in p.countries)
@@ -297,7 +299,11 @@ def cost_info(u: University, p: Profile) -> dict:
     if living is None:
         living = max(0, (getattr(u, "cost", 0) or 0) - tuition)
     # For several selected subjects, keep the higher annual estimate.
-    ref = _PROGRAMS.get(str(u.id), {}).get("reference", {}).get("nursing")
+    reference = _PROGRAMS.get(str(u.id), {}).get("reference", {})
+    ref = reference.get("nursing")
+    if (getattr(p, "degree_level", "") == "bachelor"
+            and "Nursing" in (getattr(p, "majors", None) or [p.major])):
+        living += reference.get("nursingBooksExtra", 0)
     if (ref and getattr(p, "degree_level", "") == "bachelor"
             and getattr(p, "home_country", "") and p.home_country != u.country
             and "Nursing" in (getattr(p, "majors", None) or [p.major])):
